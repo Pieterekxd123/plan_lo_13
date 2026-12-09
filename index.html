@@ -25,7 +25,8 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{border-top:10px solid var(--ink);padding:18px max(4vw,14px) 10px;max-width:1400px;margin:0 auto}
+.topwrap{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 12px -10px rgba(0,0,0,.35)}
+.top{border-top:10px solid var(--ink);padding:18px max(4vw,14px) 4px;max-width:1400px;margin:0 auto}
 .brand{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
 .brand h1{margin:0;font-size:clamp(20px,3vw,26px);font-stretch:112%;font-weight:800;letter-spacing:-.01em}
 .brand p{margin:0;color:var(--mute);font-size:14px}
@@ -41,12 +42,24 @@ button,input{font:inherit;color:inherit}
 .chips a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips .yr{display:inline-flex;align-items:center;height:36px;color:var(--mute);font-size:13px;margin:0 2px 0 6px}
 .chips .yr:first-child{margin-left:0}
+@media(max-width:760px){
+ .top{padding-top:10px;border-top-width:6px}
+ .brand p{display:none}
+ .brand h1{font-size:18px}
+ .tabs{margin-top:6px}
+ .tabs button{padding:8px 12px}
+ .pick{flex-wrap:nowrap;padding:8px 0}
+ .pick input{width:110px;flex:none}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;padding-bottom:2px}
+ .chips::-webkit-scrollbar{display:none}
+ .chips a,.chips .yr{flex:none}
+}
 </style>
-<header class="top">
+<div class="topwrap"><header class="top">
   <div class="brand"><h1>Plan lekcji · LO nr XIII Wrocław</h1><p id="valid">Nieoficjalne zestawienie · plan obowiązuje od 2 listopada 2026 r.</p></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
-  <div class="pick"><input id="q" type="search" placeholder="Szukaj: skrót, nazwisko…" aria-label="Szukaj na liście" autocomplete="off"><div class="chips" id="chips"></div></div>
-</header>
+  <div class="pick"><input id="q" type="search" placeholder="Szukaj…" title="Szukaj po skrócie lub nazwisku" aria-label="Szukaj na liście" autocomplete="off"><div class="chips" id="chips"></div></div>
+</header></div>
 
 <style>
 main{max-width:1400px;margin:0 auto;padding:0 max(4vw,14px) 40px}
@@ -167,6 +180,7 @@ function render(){
   if(t=="k"){let yr="";list.forEach((c,i)=>{if(q&&!c.toLowerCase().includes(q))return;if(c[0]!=yr){yr=c[0];chips+=`<span class=yr>klasy ${yr}</span>`}chips+=`<a href="#k-${i}" aria-current="${c==state.key}">${esc(c)}</a>`})}
   else list.forEach((c,i)=>{const nm=t=="n"?(TN[c]||""):"";if(q&&!c.toLowerCase().includes(q)&&!nm.toLowerCase().includes(q))return;chips+=`<a href="#${t}-${i}" aria-current="${c==state.key}"${nm?` title="${esc(nm)}"`:""}>${esc(t=="g"?"#"+c:c)}</a>`});
   $("chips").innerHTML=chips||`<span class=yr>Brak wyników</span>`;
+  {const cur=$("chips").querySelector('[aria-current=true]');const box=$("chips");if(cur&&box.scrollWidth>box.clientWidth){box.scrollLeft=cur.offsetLeft-box.offsetLeft-box.clientWidth/2+cur.offsetWidth/2}}
   const {grid,count}=items(t,state.key);
   let last=-1;grid.forEach(d=>d.forEach((c,h)=>{if(c.length&&h>last)last=h}));
   const slots=new Set();grid.forEach((d,di)=>d.forEach((c,h)=>{if(c.length)slots.add(di+"-"+h)}));
@@ -192,7 +206,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.day=+b.dataset.d;render()});
 $("q").addEventListener("input",render);
 $("q").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=$("chips").querySelector("a");if(a)location.hash=a.getAttribute("href")}});
-window.addEventListener("hashchange",fromHash);
+window.addEventListener("hashchange",()=>{fromHash();if(window.scrollY>200)window.scrollTo({top:0})});
 if(!location.hash){try{const s=localStorage.getItem("lo13plan");if(s)history.replaceState(null,"",s)}catch(e){}}
 fromHash();
 setInterval(render,60000);
