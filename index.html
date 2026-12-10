@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan lekcji LO XIII</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plan XIII">
 <meta name="claude:search" content="Czytelny plan lekcji liceum: tygodniowe rozkłady wszystkich klas, nauczycieli, sal i grup międzyoddziałowych. Wybiera się klasę, nauczyciela lub salę i widzi siatkę tygodnia z podświetloną bieżącą lekcją. Styl szwajcarskiego rozkładu jazdy: biel, czerń, czerwony akcent, duże numery lekcji.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -30,6 +36,7 @@ button,input{font:inherit;color:inherit}
 .brand{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
 .brand h1{margin:0;font-size:clamp(20px,3vw,26px);font-stretch:112%;font-weight:800;letter-spacing:-.01em}
 .brand p{margin:0;color:var(--mute);font-size:14px}
+#net:empty{display:none}#net{color:var(--red);font-weight:700;order:3;flex-basis:100%}
 .tabs{display:flex;gap:0;margin-top:14px;border-bottom:2px solid var(--ink);overflow-x:auto}
 .tabs button{flex:none;border:0;background:none;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
 .tabs button[aria-selected=true]{border-color:var(--red)}
@@ -44,7 +51,7 @@ button,input{font:inherit;color:inherit}
 .chips .yr:first-child{margin-left:0}
 @media(max-width:760px){
  .top{padding-top:10px;border-top-width:6px}
- .brand p{display:none}
+ .brand p#valid{display:none}
  .brand h1{font-size:18px}
  .tabs{margin-top:6px}
  .tabs button{padding:8px 12px}
@@ -56,7 +63,7 @@ button,input{font:inherit;color:inherit}
 }
 </style>
 <div class="topwrap"><header class="top">
-  <div class="brand"><h1>Plan lekcji · LO nr XIII Wrocław</h1><p id="valid">Nieoficjalne zestawienie · plan obowiązuje od 2 listopada 2026 r.</p></div>
+  <div class="brand"><h1>Plan lekcji · LO nr XIII Wrocław</h1><p id="net"></p><p id="valid">Nieoficjalne zestawienie · plan obowiązuje od 2 listopada 2026 r.</p></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <div class="pick"><input id="q" type="search" placeholder="Szukaj…" title="Szukaj po skrócie lub nazwisku" aria-label="Szukaj na liście" autocomplete="off"><div class="chips" id="chips"></div></div>
 </header></div>
@@ -170,7 +177,7 @@ const cellHTML=arr=>arr.map(x=>`<span class=L style="${color(x.b)}"><span class=
 function nowInfo(){const d=new Date();const wd=(d.getDay()+6)%7;const mins=d.getHours()*60+d.getMinutes();
   if(wd>4)return{day:-1,h:-1};let h=-1,next=false;
   for(let i=0;i<HRS.length;i++){const [a,b]=HRS[i].split('–').map(t=>{const [x,y]=t.split(':');return +x*60+ +y});if(mins<a){h=i;next=true;break}if(mins<=b){h=i;break}}
-  return{day:wd,h,next}}
+  return{day:wd,h,next,clock:d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}}
 
 function render(){
   const [t,label,list]=TABS.find(x=>x[0]==state.tab);
@@ -188,7 +195,7 @@ function render(){
   $("title").textContent=(t=="g"?"#":"")+state.key;
   $("meta").innerHTML=(t=="n"?`<b>${esc(TN[state.key]?TN[state.key].replace("?"," (niepotwierdzone)"):"nazwisko nieznane")}</b> · `:"")+`${pre} · <b>${slots.size}</b> godz. lekcyjnych w tygodniu`+(t=="n"?" (bez grup międzyoddziałowych)":"");
   const now=nowInfo();
-  if(now.day>=0&&now.h>=0){const c=grid[now.day][now.h];$("now").innerHTML=(now.next?"Następna lekcja":"Teraz")+` (${now.h+1}., ${HRS[now.h]}): `+(c.length?c.map(x=>`<b>${esc(x.t)}</b>${x.g?" "+esc(x.g):""}`).join(" / "):"okienko / wolne")}else $("now").innerHTML="";
+  if(now.day>=0&&now.h>=0){const c=grid[now.day][now.h];$("now").innerHTML=`<b>${now.clock}</b> · `+(now.next?"Następna lekcja":"Teraz")+` (${now.h+1}., ${HRS[now.h]}): `+(c.length?c.map(x=>`<b>${esc(x.t)}</b>${x.g?" "+esc(x.g):""}`).join(" / "):"okienko / wolne")}else $("now").innerHTML="";
   const rows=Math.max(last+1,1);
   let h=`<thead><tr><th class=h>Lekcja</th>${DAYS.map((d,i)=>`<th class="${i==now.day?"today":""}">${d}</th>`).join("")}</tr></thead><tbody>`;
   for(let r=0;r<rows;r++){h+=`<tr><td class=h><span class=num>${r+1}</span><span class=time>${HRS[r]}</span></td>`+grid.map((d,di)=>`<td class="${di==now.day&&r==now.h?"cur":""}">${cellHTML(d[r])}</td>`).join("")+"</tr>"}
@@ -209,7 +216,13 @@ $("q").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=$("chips").quer
 window.addEventListener("hashchange",()=>{fromHash();if(window.scrollY>200)window.scrollTo({top:0})});
 if(!location.hash){try{const s=localStorage.getItem("lo13plan");if(s)history.replaceState(null,"",s)}catch(e){}}
 fromHash();
-setInterval(render,60000);
+// godzina brana z zegara telefonu: odświeżanie co 20 s i po powrocie do aplikacji
+setInterval(render,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+const netNote=()=>{$("net").textContent=navigator.onLine?"":"Tryb offline – plan zapisany na urządzeniu (stan na 9.12.2026)"};
+window.addEventListener("online",netNote);window.addEventListener("offline",netNote);netNote();
+// zapis strony na urządzeniu (działa na GitHub Pages; w podglądzie Claude jest pomijany)
+try{if("serviceWorker" in navigator&&location.protocol=="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
 </script>
 </body>
