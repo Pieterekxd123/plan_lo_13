@@ -222,7 +222,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()})
 const netNote=()=>{$("net").textContent=navigator.onLine?"":"Tryb offline – plan zapisany na urządzeniu (stan na 9.12.2026)"};
 window.addEventListener("online",netNote);window.addEventListener("offline",netNote);netNote();
 // zapis strony na urządzeniu (działa na GitHub Pages; w podglądzie Claude jest pomijany)
-try{if("serviceWorker" in navigator&&location.protocol=="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol=="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.endsWith("claudeusercontent.com")){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}}catch(e){}
 }
 </script>
 </body>

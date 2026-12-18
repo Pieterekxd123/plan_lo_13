@@ -1,7 +1,7 @@
 // Plan lekcji LO XIII – praca offline.
-// Pliki strony: najpierw z pamięci telefonu (szybko, działa bez internetu),
-// a w tle, jeśli jest internet, pobierana jest nowsza wersja na następne otwarcie.
-const CACHE = "plan-lo13-v1";
+// Strona z planem: z internetu, gdy jest (od razu najnowsze dane);
+// bez internetu – ostatnia wersja zapisana na telefonie.
+const CACHE = "plan-lo13-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -22,16 +22,31 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const font = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== self.location.origin && !font) return;
+  const page = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
 
   e.respondWith(caches.open(CACHE).then(async cache => {
-    const key = req.mode === "navigate" ? "./index.html" : req;
-    const cached = await cache.match(key, { ignoreSearch: req.mode === "navigate" });
+    const key = page ? "./index.html" : req;
+    if (page) {
+      // Strona z planem: najpierw internet (zawsze najnowsza wersja, z pominięciem pamięci przeglądarki),
+      // a jeśli internetu nie ma albo jest bardzo wolny (4 s) – wersja zapisana na telefonie.
+      const net = fetch(new Request(req.url, { cache: "no-store" })).then(res => {
+        if (res && res.ok) cache.put(key, res.clone());
+        return res;
+      });
+      const timeout = new Promise(r => setTimeout(() => r(null), 4000));
+      const res = await Promise.race([net.catch(() => null), timeout]);
+      if (res && res.ok) return res;
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      return (await net.catch(() => null)) || new Response("Brak internetu, a strona nie była jeszcze zapisana na tym urządzeniu.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    // Ikony, czcionki: z pamięci, w tle odświeżane.
+    const cached = await cache.match(key);
     const network = fetch(req).then(res => {
       if (res && (res.ok || res.type === "opaque")) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
     if (cached) { e.waitUntil(network); return cached; }
-    const res = await network;
-    return res || new Response("Brak internetu, a strona nie była jeszcze zapisana na tym urządzeniu.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return (await network) || new Response("", { status: 504 });
   }));
 });
