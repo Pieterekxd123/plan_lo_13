@@ -1,0 +1,49 @@
+name: Aktualizacja planu lekcji
+
+on:
+  # raz w miesiącu: 1. dnia miesiąca ok. 6:17 czasu polskiego
+  schedule:
+    - cron: "17 5 1 * *"
+  # ręcznie: Actions → Aktualizacja planu lekcji → Run workflow
+  workflow_dispatch:
+  # oraz po zmianie skryptu, szablonu, nazwisk albo pliku odswiez.txt
+  push:
+    branches: [main]
+    paths:
+      - build.py
+      - template.html
+      - nauczyciele.json
+      - odswiez.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aktualizacja-planu
+  cancel-in-progress: false
+
+jobs:
+  aktualizuj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - name: Pobierz plan ze strony szkoły i zbuduj stronę
+        run: python build.py
+      - name: Zapisz zmiany i opublikuj
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "Plan bez zmian."
+          else
+            git commit -m "Automatyczna aktualizacja planu lekcji"
+            git push origin HEAD:main
+          fi
+          git push --force origin HEAD:gh-pages
