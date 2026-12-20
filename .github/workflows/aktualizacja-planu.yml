@@ -12,11 +12,14 @@ on:
     paths:
       - build.py
       - template.html
-      - nauczyciele.json
+      - info.html
+      - sw.js
+      - nauczyciele.txt
       - odswiez.txt
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: aktualizacja-planu
@@ -33,21 +36,47 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests beautifulsoup4
+
       - name: Pobierz plan ze strony szkoły i zbuduj stronę
         id: build
         continue-on-error: true   # gdy strona szkoły nie działa, i tak publikujemy obecną wersję
         run: python build.py
+
       - name: Zapisz zmiany i opublikuj
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # zapis daty sprawdzenia – utrzymuje repozytorium „aktywne”,
-          # żeby GitHub nie wyłączył comiesięcznego sprawdzania po 60 dniach
+          # data sprawdzenia – utrzymuje repozytorium „aktywne”, żeby GitHub nie wyłączył harmonogramu po 60 dniach
           TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M' > ostatnie-sprawdzenie.txt
           if [ "${{ steps.build.outcome }}" != "success" ]; then MSG="Strona szkoły niedostępna – plan bez zmian"
-          elif git diff --quiet -- index.html; then MSG="Sprawdzono plan – bez zmian"
+          elif git diff --quiet -- index.html data/plan.json; then MSG="Sprawdzono plan – bez zmian"
           else MSG="Automatyczna aktualizacja planu lekcji"; fi
-          git add index.html ostatnie-sprawdzenie.txt
+          git add index.html data/plan.json ostatnie-sprawdzenie.txt
           git commit -m "$MSG"
           git push origin HEAD:main
           git push --force origin HEAD:gh-pages
+
+      - name: Powiadomienia (zgłoszenia na GitHubie = e-mail do właściciela)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find_issue() { gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$1\") | .number" | head -n1; }
+          # zgłoszenie aktualizowane na bieżąco i zamykane, gdy problem zniknie
+          sync_issue() {
+            local title="$1" file="$2" done_msg="$3" num
+            num=$(find_issue "$title")
+            if [ -f "$file" ]; then
+              if [ -z "$num" ]; then gh issue create --title "$title" --body-file "$file"
+              else gh issue edit "$num" --body-file "$file"; fi
+            elif [ -n "$num" ]; then
+              gh issue close "$num" --comment "$done_msg"
+            fi
+          }
+          sync_issue "Brakujące nazwiska nauczycieli" .out/brak-nazwisk.md "Wszystkie skróty mają już nazwiska – zamknięte automatycznie."
+          sync_issue "Nie udało się pobrać planu ze strony szkoły" .out/blad.md "Plan znowu pobiera się poprawnie – zamknięte automatycznie."
+          # nowy plan: osobne zgłoszenie dla każdej daty
+          if [ -f .out/nowy-plan.md ]; then
+            title="Nowy plan lekcji: $(head -n1 .out/nowy-plan.md | grep -o 'od \*\*[^*]*' | sed 's/\*\*//')"
+            [ -z "$(find_issue "$title")" ] && gh issue create --title "$title" --body-file .out/nowy-plan.md || true
+          fi
