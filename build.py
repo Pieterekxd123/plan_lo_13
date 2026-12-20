@@ -9,6 +9,7 @@ import datetime
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -23,7 +24,14 @@ MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca",
 
 
 def fetch(i, session):
-    r = session.get(BASE.format(i), timeout=30)
+    for attempt in range(4):
+        try:
+            r = session.get(BASE.format(i), timeout=30)
+            break
+        except requests.RequestException:
+            if attempt == 3:
+                raise
+            time.sleep(10 * (attempt + 1))
     if r.status_code == 404:
         return None
     r.raise_for_status()

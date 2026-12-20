@@ -26,14 +26,16 @@ jobs:
   aktualizuj:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests beautifulsoup4
       - name: Pobierz plan ze strony szkoły i zbuduj stronę
+        id: build
+        continue-on-error: true   # gdy strona szkoły nie działa, i tak publikujemy obecną wersję
         run: python build.py
       - name: Zapisz zmiany i opublikuj
         run: |
@@ -42,7 +44,9 @@ jobs:
           # zapis daty sprawdzenia – utrzymuje repozytorium „aktywne”,
           # żeby GitHub nie wyłączył comiesięcznego sprawdzania po 60 dniach
           TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M' > ostatnie-sprawdzenie.txt
-          if git diff --quiet -- index.html; then MSG="Sprawdzono plan – bez zmian"; else MSG="Automatyczna aktualizacja planu lekcji"; fi
+          if [ "${{ steps.build.outcome }}" != "success" ]; then MSG="Strona szkoły niedostępna – plan bez zmian"
+          elif git diff --quiet -- index.html; then MSG="Sprawdzono plan – bez zmian"
+          else MSG="Automatyczna aktualizacja planu lekcji"; fi
           git add index.html ostatnie-sprawdzenie.txt
           git commit -m "$MSG"
           git push origin HEAD:main
