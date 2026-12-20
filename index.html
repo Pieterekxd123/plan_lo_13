@@ -66,6 +66,8 @@ button,input{font:inherit;color:inherit}
 .opts.tch a[aria-current=true] small{color:#fff}
 #q{width:100%;height:50px;font-size:16px;border:2px solid var(--ink);padding:0 12px;border-radius:0;background:var(--chip);margin-bottom:10px}
 .none{color:var(--mute);padding:8px 0}
+.blok{font-size:17px;font-weight:800;margin:4px 0 0;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.blok~.blok{margin-top:20px}
 </style>
 <div class="topwrap"><header class="top">
   <div class="brand"><h1>Plan lekcji · LO nr XIII</h1><p id="net"></p><p id="valid">obowiązuje od 2 listopada 2026 r.</p></div>
@@ -152,6 +154,17 @@ const uniq=f=>[...new Set(LS.map(f).filter(Boolean))].sort(coll.compare);
 const T=uniq(l=>l.n),R=uniq(l=>l.r);
 const TABS=[["k","Klasy",CL],["n","Nauczyciele",T],["s","Sale",R]];
 const lastName=c=>{const n=(TN[c]||"").replace("?","").trim();return n?n.split(" ").slice(-1)[0]:""};
+// sale: nowy blok (3-cyfrowe + sale gimnastyczne na 1. piętrze), stary blok (2-cyfrowe; parter i piwnica osobno)
+const OLD_GROUND=["1","2","3","4","5","6","7","03","004","A02","G06"];
+const ROOM_GROUPS=(()=>{const nb={},sb={},other=[];
+  R.forEach(r=>{if(OLD_GROUND.includes(r))(sb[0]=sb[0]||[]).push(r);
+    else if(/^\d{3}$/.test(r))(nb[r[0]]=nb[r[0]]||[]).push(r);
+    else if(/^sg/i.test(r))(nb[1]=nb[1]||[]).push(r);
+    else if(/^\d{2}$/.test(r))(sb[r[0]]=sb[r[0]]||[]).push(r);
+    else other.push(r)});
+  const fl=k=>+k==0?"Parter i piwnica":k+". piętro";
+  const out=o=>Object.keys(o).sort((a,b)=>a-b).map(k=>[fl(k),o[k].sort(coll.compare)]);
+  const g=[["Nowy blok",out(nb)],["Stary blok",out(sb)]];if(other.length)g.push(["Inne",[["",other]]]);return g})();
 const TS=[...T].sort((a,b)=>{const x=lastName(a),y=lastName(b);if(!!x!=!!y)return x?-1:1;return coll.compare(x||a,y||b)});
 const $=id=>document.getElementById(id);
 let state={tab:"k",key:CL[0],day:null,ptab:"k",yr:null,open:false};
@@ -202,7 +215,8 @@ function renderPicker(){
     const q=(p.querySelector("#q")||{}).value||"";
     h=`<input id=q type=search placeholder="Szukaj: nazwisko lub skrót" autocomplete=off value="${esc(q)}"><div class="opts tch" id=tlist></div>`;
   }else{
-    h=`<div class=lbl>Sala</div><div class=opts>${R.map((r,i)=>`<a href="#s-${i}" aria-current="${state.tab=="s"&&r==state.key}">${esc(r)}</a>`).join("")}</div>`;
+    const btn=r=>`<a href="#s-${R.indexOf(r)}" aria-current="${state.tab=="s"&&r==state.key}">${esc(r)}</a>`;
+    h=ROOM_GROUPS.map(([blok,floors])=>`<div class=blok>${esc(blok)}</div>`+floors.map(([fl,rs])=>`<div class=lbl>${esc(fl)}</div><div class=opts>${rs.map(btn).join("")}</div>`).join("")).join("");
   }
   p.innerHTML=h;
   if(pt=="n")renderTeachers();
