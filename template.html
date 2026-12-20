@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Plan lekcji LO XIII</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,6 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--chip:light-dark(#fff,#151515)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
@@ -31,41 +32,46 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.topwrap{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 12px -10px rgba(0,0,0,.35)}
-.top{border-top:10px solid var(--ink);padding:18px max(4vw,14px) 4px;max-width:1400px;margin:0 auto}
-.brand{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
-.brand h1{margin:0;font-size:clamp(20px,3vw,26px);font-stretch:112%;font-weight:800;letter-spacing:-.01em}
-.brand p{margin:0;color:var(--mute);font-size:14px}
+.topwrap{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 6px 12px -10px rgba(0,0,0,.35)}
+.top{border-top:6px solid var(--ink);padding:8px max(4vw,14px) 10px;max-width:1400px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between}
+.brand h1{margin:0;font-size:clamp(17px,2.4vw,22px);font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--mute);font-size:13px}
 #net:empty{display:none}#net{color:var(--red);font-weight:700;order:3;flex-basis:100%}
-.tabs{display:flex;gap:0;margin-top:14px;border-bottom:2px solid var(--ink);overflow-x:auto}
-.tabs button{flex:none;border:0;background:none;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
-.tabs button[aria-selected=true]{border-color:var(--red)}
-.tabs button span{color:var(--mute);font-weight:500;margin-left:4px}
-.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
-.pick input{width:220px;height:40px;border:2px solid var(--line);background:var(--chip);border-radius:0;padding:0 10px;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 400px}
-.chips a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;border:1.5px solid var(--line);background:var(--chip);text-decoration:none;font-weight:700;font-size:14px}
-.chips a:hover{border-color:var(--ink)}
-.chips a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips .yr{display:inline-flex;align-items:center;height:36px;color:var(--mute);font-size:13px;margin:0 2px 0 6px}
-.chips .yr:first-child{margin-left:0}
-@media(max-width:760px){
- .top{padding-top:10px;border-top-width:6px}
- .brand p#valid{display:none}
- .brand h1{font-size:18px}
- .tabs{margin-top:6px}
- .tabs button{padding:8px 12px}
- .pick{flex-wrap:nowrap;padding:8px 0}
- .pick input{width:110px;flex:none}
- .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;padding-bottom:2px}
- .chips::-webkit-scrollbar{display:none}
- .chips a,.chips .yr{flex:none}
-}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);margin-top:8px}
+.tabs button{min-height:46px;border:0;background:var(--chip);font-weight:700;font-size:15px;cursor:pointer;padding:0 4px}
+.tabs button+button{border-left:2px solid var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.selbtn{display:flex;width:100%;margin-top:8px;min-height:54px;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--line);background:var(--chip);padding:6px 14px;cursor:pointer;text-align:left}
+.selbtn small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.selbtn b{display:block;font-size:20px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbtn .ar{flex:none;font-size:13px;font-weight:700;color:var(--mute)}
+.selbtn[aria-expanded=true]{border-color:var(--ink)}
+.panel{display:none;border:2px solid var(--ink);border-top:0;background:var(--bg);padding:12px;max-height:min(68vh,600px);overflow-y:auto;overscroll-behavior:contain}
+.panel.open{display:block}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.lbl:first-child{margin-top:0}
+.years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.years button{min-height:58px;font-size:24px;font-weight:800;border:2px solid var(--line);background:var(--chip);cursor:pointer}
+.years button small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.years button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.years button[aria-pressed=true] small{color:inherit}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.opts a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border:1.5px solid var(--line);background:var(--chip);text-decoration:none;font-weight:800;font-size:19px;padding:4px;text-align:center}
+.opts a:hover{border-color:var(--ink)}
+.opts a[aria-current=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.opts.tch{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.opts.tch a{align-items:flex-start;text-align:left;font-size:15px;font-weight:700;padding:6px 10px;line-height:1.2}
+.opts.tch a small{font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
+.opts.tch a[aria-current=true] small{color:#fff}
+#q{width:100%;height:50px;font-size:16px;border:2px solid var(--ink);padding:0 12px;border-radius:0;background:var(--chip);margin-bottom:10px}
+.none{color:var(--mute);padding:8px 0}
 </style>
 <div class="topwrap"><header class="top">
-  <div class="brand"><h1>Plan lekcji · LO nr XIII Wrocław</h1><p id="net"></p><p id="valid">Nieoficjalne zestawienie · plan obowiązuje od __VALID__</p></div>
+  <div class="brand"><h1>Plan lekcji · LO nr XIII</h1><p id="net"></p><p id="valid">obowiązuje od __VALID__</p></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
-  <div class="pick"><input id="q" type="search" placeholder="Szukaj…" title="Szukaj po skrócie lub nazwisku" aria-label="Szukaj na liście" autocomplete="off"><div class="chips" id="chips"></div></div>
+  <button class="selbtn" id="selbtn" aria-expanded="false" aria-controls="panel"><span id="sellabel"></span><span class="ar" id="selar">ZMIEŃ ▾</span></button>
+  <div class="panel" id="panel"></div>
 </header></div>
 
 <style>
@@ -119,14 +125,10 @@ table.tt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:16px}
 </main>
 
 <style>
-footer{max-width:1400px;margin:0 auto;padding:18px max(4vw,14px) 40px;border-top:2px solid var(--ink);color:var(--mute);font-size:13.5px}
-footer p{margin:0 0 8px;max-width:80ch}
+footer{max-width:1400px;margin:0 auto;padding:14px max(4vw,14px) 32px;border-top:2px solid var(--ink);color:var(--mute);font-size:13px}
+footer a{color:inherit}
 </style>
-<footer>
-  <p>Dane przepisane z publicznych planów oddziałów na stronie szkoły (<a href="https://www.lo13.wroc.pl/p/Plan%20lekcji">lo13.wroc.pl › Plan lekcji</a>), stan na __STAND__. Plany nauczycieli i sal zostały złożone z planów klas.</p>
-  <p>Nazwiska nauczycieli: pewne ustalono z listy wychowawców na stronie szkoły (wychowawca = osoba prowadząca godzinę wychowawczą w klasie). Nazwiska ze znakiem „?” są prawdopodobne, ale niepotwierdzone. Przy pozostałych skrótach nazwisko nie jest jeszcze znane.</p>
-  <p>Zajęcia w grupach międzyoddziałowych (WF w grupach, religia, etyka, część angielskiego, doradztwo zawodowe; kody typu #C1, #R9, #A5) nie mają w publicznych planach podanego nauczyciela, więc nie pojawiają się w planach nauczycieli. Znajdziesz je w zakładce „Grupy”. W razie wątpliwości obowiązuje plan na stronie szkoły.</p>
-</footer>
+<footer><a href="https://pieterekxd123.github.io/plan_lo_13/info.html">Informacje prawne i źródła danych</a> · nieoficjalne zestawienie, stan na __STAND__</footer>
 
 <script>
 {
@@ -145,10 +147,12 @@ const sp=raw=>{const m=raw.match(/^(.*?)-(\d\/\d)$/);const b=m?m[1]:raw;return{b
 const LS=RAW.split(';').map(x=>{const [c,dh,s,n,r,g]=x.split('|');return{c:+c,d:+dh[0],h:+dh.slice(1),s:sp(SUBJ[+s]),n,r,g}});
 const coll=new Intl.Collator('pl',{numeric:true});
 const uniq=f=>[...new Set(LS.map(f).filter(Boolean))].sort(coll.compare);
-const T=uniq(l=>l.n),R=uniq(l=>l.r),G=uniq(l=>l.g?l.g.slice(1):'');
-const TABS=[["k","Klasy",CL],["n","Nauczyciele",T],["s","Sale",R],["g","Grupy",G]];
+const T=uniq(l=>l.n),R=uniq(l=>l.r);
+const TABS=[["k","Klasy",CL],["n","Nauczyciele",T],["s","Sale",R]];
+const lastName=c=>{const n=(TN[c]||"").replace("?","").trim();return n?n.split(" ").slice(-1)[0]:""};
+const TS=[...T].sort((a,b)=>{const x=lastName(a),y=lastName(b);if(!!x!=!!y)return x?-1:1;return coll.compare(x||a,y||b)});
 const $=id=>document.getElementById(id);
-let state={tab:"k",key:CL[0],day:null};
+let state={tab:"k",key:CL[0],day:null,ptab:"k",yr:null,open:false};
 
 const link=(t,v)=>{const list=TABS.find(x=>x[0]==t)[2];const txt=t=="n"?surn(v):v;const ti=t=="n"&&TN[v]?` title="${esc(v+" – "+TN[v])}"`:"";return `<a href="#${t}-${list.indexOf(v)}"${ti}>${esc(txt)}</a>`};
 const color=b=>{const k=HUE[b]||"#777";return `--k:${k};--c:color-mix(in srgb,${k} 9%,var(--bg))`};
@@ -158,9 +162,8 @@ function items(tab,key){
   if(tab=="k"){const ci=CL.indexOf(key);sel=LS.filter(l=>l.c==ci)}
   else if(tab=="n")sel=LS.filter(l=>l.n==key);
   else if(tab=="s")sel=LS.filter(l=>l.r==key);
-  else sel=LS.filter(l=>l.g=="#"+key);
   const grid=Array.from({length:5},()=>Array.from({length:9},()=>[]));
-  if(tab=="k"){sel.forEach(l=>grid[l.d][l.h].push({b:l.s.base,t:l.s.name,g:l.s.grp?"gr. "+l.s.grp:"",info:[l.n?link("n",l.n):l.g?link("g",l.g.slice(1))+" <span class=g>gr. międzyoddz.</span>":"",`<span class=r>${link("s",l.r)}</span>`]}))}
+  if(tab=="k"){sel.forEach(l=>grid[l.d][l.h].push({b:l.s.base,t:l.s.name,g:l.s.grp?"gr. "+l.s.grp:"",info:[l.n?link("n",l.n):l.g?`<span class=g>${esc(l.g)} · gr. międzyoddz.</span>`:"",`<span class=r>${link("s",l.r)}</span>`]}))}
   else{
     const m=new Map();
     sel.forEach(l=>{const k=[l.d,l.h,l.s.base,l.r,l.n].join('|');if(!m.has(k))m.set(k,{d:l.d,h:l.h,b:l.s.base,t:l.s.name,r:l.r,n:l.n,cls:[],grp:new Set()});const e=m.get(k);e.cls.push(CL[l.c]);if(l.s.grp)e.grp.add(l.s.grp)});
@@ -178,20 +181,45 @@ function nowInfo(){const d=new Date();const wd=(d.getDay()+6)%7;const mins=d.get
   for(let i=0;i<HRS.length;i++){const [a,b]=HRS[i].split('–').map(t=>{const [x,y]=t.split(':');return +x*60+ +y});if(mins<a){h=i;next=true;break}if(mins<=b){h=i;break}}
   return{day:wd,h,next,clock:d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}}
 
+function renderPicker(){
+  $("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==state.ptab}" data-t="${k}">${l}</button>`).join("");
+  const pre={k:"Klasa",n:"Nauczyciel",s:"Sala"}[state.tab];
+  const nm=state.tab=="n"&&TN[state.key]?TN[state.key]+" ("+state.key+")":state.key;
+  $("sellabel").innerHTML=`<small>${pre}</small><b>${esc(nm)}</b>`;
+  $("selbtn").setAttribute("aria-expanded",state.open);
+  $("selar").textContent=state.open?"ZAMKNIJ ▴":"ZMIEŃ ▾";
+  const p=$("panel");p.classList.toggle("open",state.open);
+  if(!state.open)return;
+  const pt=state.ptab;let h="";
+  if(pt=="k"){
+    const yrs=[...new Set(CL.map(c=>c[0]))];
+    if(!state.yr)state.yr=state.tab=="k"?state.key[0]:yrs[0];
+    h=`<div class=lbl>Rocznik</div><div class=years>${yrs.map(y=>`<button data-y="${y}" aria-pressed="${y==state.yr}">${y}<small>klasy ${y}</small></button>`).join("")}</div>`+
+      `<div class=lbl>Klasa</div><div class=opts>${CL.map((c,i)=>c[0]==state.yr?`<a href="#k-${i}" aria-current="${state.tab=="k"&&c==state.key}">${esc(c.toUpperCase())}</a>`:"").join("")}</div>`;
+  }else if(pt=="n"){
+    const q=(p.querySelector("#q")||{}).value||"";
+    h=`<input id=q type=search placeholder="Szukaj: nazwisko lub skrót" autocomplete=off value="${esc(q)}"><div class="opts tch" id=tlist></div>`;
+  }else{
+    h=`<div class=lbl>Sala</div><div class=opts>${R.map((r,i)=>`<a href="#s-${i}" aria-current="${state.tab=="s"&&r==state.key}">${esc(r)}</a>`).join("")}</div>`;
+  }
+  p.innerHTML=h;
+  if(pt=="n")renderTeachers();
+}
+function renderTeachers(){
+  const q=($("q")?$("q").value:"").trim().toLowerCase();
+  let h="",unk=false;
+  TS.forEach(c=>{const n=TN[c]||"";if(q&&!c.toLowerCase().includes(q)&&!n.toLowerCase().includes(q))return;
+    if(!n&&!unk){unk=true;h+=`<div class=lbl style="grid-column:1/-1">Nazwisko nieznane</div>`}
+    h+=`<a href="#n-${T.indexOf(c)}" aria-current="${state.tab=="n"&&c==state.key}">${esc(n?n.replace("?"," ?"):c)}<small>${n?esc(c):"—"}</small></a>`});
+  $("tlist").innerHTML=h||`<div class=none>Brak wyników</div>`;
+}
 function render(){
-  const [t,label,list]=TABS.find(x=>x[0]==state.tab);
-  $("tabs").innerHTML=TABS.map(([k,l,li])=>`<button role="tab" aria-selected="${k==state.tab}" data-t="${k}">${l}<span>${li.length}</span></button>`).join("");
-  const q=$("q").value.trim().toLowerCase();
-  let chips="";
-  if(t=="k"){let yr="";list.forEach((c,i)=>{if(q&&!c.toLowerCase().includes(q))return;if(c[0]!=yr){yr=c[0];chips+=`<span class=yr>klasy ${yr}</span>`}chips+=`<a href="#k-${i}" aria-current="${c==state.key}">${esc(c)}</a>`})}
-  else list.forEach((c,i)=>{const nm=t=="n"?(TN[c]||""):"";if(q&&!c.toLowerCase().includes(q)&&!nm.toLowerCase().includes(q))return;chips+=`<a href="#${t}-${i}" aria-current="${c==state.key}"${nm?` title="${esc(nm)}"`:""}>${esc(t=="g"?"#"+c:c)}</a>`});
-  $("chips").innerHTML=chips||`<span class=yr>Brak wyników</span>`;
-  {const cur=$("chips").querySelector('[aria-current=true]');const box=$("chips");if(cur&&box.scrollWidth>box.clientWidth){box.scrollLeft=cur.offsetLeft-box.offsetLeft-box.clientWidth/2+cur.offsetWidth/2}}
+  const t=state.tab;
   const {grid,count}=items(t,state.key);
   let last=-1;grid.forEach(d=>d.forEach((c,h)=>{if(c.length&&h>last)last=h}));
   const slots=new Set();grid.forEach((d,di)=>d.forEach((c,h)=>{if(c.length)slots.add(di+"-"+h)}));
-  const pre={k:"Klasa",n:"Nauczyciel",s:"Sala",g:"Grupa"}[t];
-  $("title").textContent=(t=="g"?"#":"")+state.key;
+  const pre={k:"Klasa",n:"Nauczyciel",s:"Sala"}[t];
+  $("title").textContent=state.key;
   $("meta").innerHTML=(t=="n"?`<b>${esc(TN[state.key]?TN[state.key].replace("?"," (niepotwierdzone)"):"nazwisko nieznane")}</b> · `:"")+`${pre} · <b>${slots.size}</b> godz. lekcyjnych w tygodniu`+(t=="n"?" (bez grup międzyoddziałowych)":"");
   const now=nowInfo();
   if(now.day>=0&&now.h>=0){const c=grid[now.day][now.h];$("now").innerHTML=`<b>${now.clock}</b> · `+(now.next?"Następna lekcja":"Teraz")+` (${now.h+1}., ${HRS[now.h]}): `+(c.length?c.map(x=>`<b>${esc(x.t)}</b>${x.g?" "+esc(x.g):""}`).join(" / "):"okienko / wolne")}else $("now").innerHTML="";
@@ -204,15 +232,22 @@ function render(){
   const dl=grid[state.day];let dlast=-1;dl.forEach((c,i)=>{if(c.length)dlast=i});
   let m="";for(let r=0;r<=dlast;r++)m+=`<div class="row ${state.day==now.day&&r==now.h?"cur":""}"><div><span class=num>${r+1}</span><span class=time>${HRS[r]}</span></div><div>${dl[r].length?cellHTML(dl[r]):"<div class=free>—</div>"}</div></div>`;
   $("daylist").innerHTML=m||`<p class=empty>Brak lekcji w ten dzień.</p>`;
-  document.title=`${(t=="g"?"#":"")+state.key} · Plan lekcji LO XIII`;
+  document.title=`${state.key} · Plan lekcji LO XIII`;
 }
 
-function fromHash(){const m=location.hash.match(/^#([knsg])-(\d+)$/);if(m){const list=TABS.find(x=>x[0]==m[1])[2];if(list[+m[2]]!=null){state.tab=m[1];state.key=list[+m[2]];try{localStorage.setItem("lo13plan",location.hash)}catch(e){}}}render()}
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;$("q").value="";location.hash=`#${t}-0`});
+function fromHash(){const m=location.hash.match(/^#([kns])-(\d+)$/);if(m){const list=TABS.find(x=>x[0]==m[1])[2];if(list[+m[2]]!=null){state.tab=m[1];state.key=list[+m[2]];state.ptab=m[1];state.open=false;if(m[1]=="k")state.yr=state.key[0];try{localStorage.setItem("lo13plan",location.hash)}catch(e){}}}renderPicker();render()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.ptab=b.dataset.t;state.open=true;renderPicker();if(state.ptab=="n"&&matchMedia("(min-width:761px)").matches)$("q").focus()});
+$("selbtn").addEventListener("click",()=>{state.open=!state.open;if(state.open)state.ptab=state.tab;renderPicker()});
+$("panel").addEventListener("click",e=>{const y=e.target.closest("[data-y]");if(y){state.yr=y.dataset.y;renderPicker();return}const a=e.target.closest("a");if(a&&a.getAttribute("href")==location.hash){state.open=false;renderPicker()}});
+$("panel").addEventListener("input",e=>{if(e.target.id=="q")renderTeachers()});
+$("panel").addEventListener("keydown",e=>{if(e.target.id=="q"&&e.key=="Enter"){const a=$("tlist").querySelector("a");if(a)location.hash=a.getAttribute("href")}});
+document.addEventListener("click",e=>{if(state.open&&!e.composedPath().some(n=>n.classList&&n.classList.contains("topwrap"))){state.open=false;renderPicker()}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&state.open){state.open=false;renderPicker()}});
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.day=+b.dataset.d;render()});
-$("q").addEventListener("input",render);
-$("q").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=$("chips").querySelector("a");if(a)location.hash=a.getAttribute("href")}});
 window.addEventListener("hashchange",()=>{fromHash();if(window.scrollY>200)window.scrollTo({top:0})});
+// blokada przybliżania (iOS ignoruje user-scalable)
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest("input"))e.preventDefault();lastTouch=n},{passive:false});
 if(!location.hash){try{const s=localStorage.getItem("lo13plan");if(s)history.replaceState(null,"",s)}catch(e){}}
 fromHash();
 // godzina brana z zegara telefonu: odświeżanie co 20 s i po powrocie do aplikacji
