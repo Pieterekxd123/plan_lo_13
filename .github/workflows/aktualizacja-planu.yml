@@ -1,9 +1,10 @@
 name: Aktualizacja planu lekcji
 
 on:
-  # raz w miesiącu: 1. dnia miesiąca ok. 6:17 czasu polskiego
+  # co tydzień w nocy z niedzieli na poniedziałek: 1:17 UTC = 2:17 zimą / 3:17 latem (czas polski),
+  # z zapasem na ewentualne opóźnienia GitHuba – gotowe przed 5:00
   schedule:
-    - cron: "17 5 1 * *"
+    - cron: "17 1 * * 1"
   # ręcznie: Actions → Aktualizacja planu lekcji → Run workflow
   workflow_dispatch:
   # oraz po zmianie skryptu, szablonu, nazwisk albo pliku odswiez.txt

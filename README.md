@@ -6,8 +6,8 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 
 ## Jak to działa (bez opieki)
 
-- **Raz w miesiącu** (1. dnia, ok. 6:17) automat GitHub Actions pobiera plany wszystkich klas ze strony szkoły i przebudowuje stronę.
-- Jeśli szkoła wystawi plan z datą **„Obowiązuje od” w przyszłości**, strona pokaże przełącznik **Aktualny / NOWY plan**. W dniu wejścia nowy plan sam staje się aktualnym (sprawdza to telefon, więc działa nawet przed kolejnym uruchomieniem automatu).
+- **Co tydzień** (w nocy z niedzieli na poniedziałek, ok. 2:17–3:17) automat GitHub Actions pobiera plany wszystkich klas ze strony szkoły i przebudowuje stronę.
+- Jeśli szkoła wystawi plan z datą **„Obowiązuje od” w przyszłości**, strona pokaże przełącznik **Aktualny / NOWY plan**. W dniu wejścia nowy plan sam staje się aktualnym (sprawdza to telefon, więc działa nawet bez internetu).
 - Automat zakłada **zgłoszenia (Issues)**, za które GitHub wysyła e-mail:
   - **„Nowy plan lekcji: od …”** – szkoła opublikowała nowy plan,
   - **„Brakujące nazwiska nauczycieli”** – w planie jest skrót bez nazwiska (zamyka się samo po uzupełnieniu),
@@ -17,7 +17,7 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 
 **Dopisać / poprawić nazwisko:** otwórz plik [`nauczyciele.txt`](nauczyciele.txt) → ołówek (*Edit*) → dopisz linię `SKRÓT = Imię Nazwisko` → *Commit changes*. Po kilku minutach strona się przebuduje.
 
-**Sprawdzić plan od razu (nie czekając na 1. dzień miesiąca):** zakładka *Actions* → *Aktualizacja planu lekcji* → *Run workflow*.
+**Sprawdzić plan od razu (nie czekając na noc z niedzieli na poniedziałek):** zakładka *Actions* → *Aktualizacja planu lekcji* → *Run workflow*.
 
 **Przekazać stronę następcy:** *Settings* → *Collaborators* → *Add people* (np. młodszemu uczniowi). Osoba z dostępem może edytować nazwiska i dostaje zgłoszenia, jeśli obserwuje repozytorium (*Watch*).
 
