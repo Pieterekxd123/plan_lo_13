@@ -203,9 +203,13 @@ function renderPicker(){
   $("sellabel").innerHTML=`<small>${pre}</small><b>${esc(nm)}</b>`;
   $("selbtn").setAttribute("aria-expanded",state.open);
   $("selar").textContent=state.open?"ZAMKNIJ ▴":"ZMIEŃ ▾";
-  const p=$("panel");p.classList.toggle("open",state.open);
-  if(!state.open)return;
-  const pt=state.ptab;let h="";
+  let p=$("panel");
+  if(!state.open){p.classList.remove("open");p.dataset.pt="";return}
+  const pt=state.ptab;
+  // nowa lista (inna zakładka albo ponowne otwarcie): świeży element = brak pędu przewijania, start od góry
+  if(p.dataset.pt!==pt||!p.classList.contains("open")){const n=p.cloneNode(false);p.replaceWith(n);p=n;p.scrollTop=0;p.dataset.pt=pt}
+  p.classList.add("open");
+  let h="";
   if(pt=="k"){
     const yrs=[...new Set(CL.map(c=>c[0]))];
     if(!state.yr)state.yr=state.tab=="k"?state.key[0]:yrs[0];
@@ -254,9 +258,10 @@ function render(){
 function fromHash(){const m=location.hash.match(/^#([kns])-(\d+)$/);if(m){const list=TABS.find(x=>x[0]==m[1])[2];if(list[+m[2]]!=null){state.tab=m[1];state.key=list[+m[2]];state.ptab=m[1];state.open=false;if(m[1]=="k")state.yr=state.key[0];try{localStorage.setItem("lo13plan",location.hash)}catch(e){}}}renderPicker();render()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.ptab=b.dataset.t;state.open=true;renderPicker();if(state.ptab=="n"&&matchMedia("(min-width:761px)").matches)$("q").focus()});
 $("selbtn").addEventListener("click",()=>{state.open=!state.open;if(state.open)state.ptab=state.tab;renderPicker()});
-$("panel").addEventListener("click",e=>{const y=e.target.closest("[data-y]");if(y){state.yr=y.dataset.y;renderPicker();return}const a=e.target.closest("a");if(a&&a.getAttribute("href")==location.hash){state.open=false;renderPicker()}});
-$("panel").addEventListener("input",e=>{if(e.target.id=="q")renderTeachers()});
-$("panel").addEventListener("keydown",e=>{if(e.target.id=="q"&&e.key=="Enter"){const a=$("tlist").querySelector("a");if(a)location.hash=a.getAttribute("href")}});
+const TOP=document.querySelector(".topwrap");
+TOP.addEventListener("click",e=>{if(!e.target.closest("#panel"))return;const y=e.target.closest("[data-y]");if(y){state.yr=y.dataset.y;renderPicker();return}const a=e.target.closest("a");if(a&&a.getAttribute("href")==location.hash){state.open=false;renderPicker()}});
+TOP.addEventListener("input",e=>{if(e.target.id=="q"){$("panel").scrollTop=0;renderTeachers()}});
+TOP.addEventListener("keydown",e=>{if(e.target.id=="q"&&e.key=="Enter"){const a=$("tlist").querySelector("a");if(a)location.hash=a.getAttribute("href")}});
 document.addEventListener("click",e=>{if(state.open&&!e.composedPath().some(n=>n.classList&&n.classList.contains("topwrap"))){state.open=false;renderPicker()}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&state.open){state.open=false;renderPicker()}});
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.day=+b.dataset.d;render()});
