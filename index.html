@@ -66,6 +66,8 @@ button,input{font:inherit;color:inherit}
 .opts.tch a[aria-current=true] small{color:#fff}
 #q{width:100%;height:50px;font-size:16px;border:2px solid var(--ink);padding:0 12px;border-radius:0;background:var(--chip);margin-bottom:10px}
 .none{color:var(--mute);padding:8px 0}
+.opts.tch a.zgl{grid-column:1/-1;display:block;text-align:center;font-weight:500;font-size:14px;border-style:dashed;padding:12px}
+.meta a.rep{color:var(--red);font-weight:700}
 .vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;border:2px solid var(--red)}
 .vers[hidden]{display:none}
 .vers button{min-height:44px;border:0;background:var(--chip);font-weight:700;font-size:14px;cursor:pointer;padding:2px 6px;line-height:1.15}
@@ -185,6 +187,8 @@ function setDS(v){
 }
 pickVersions();setDS("cur");
 const $=id=>document.getElementById(id);
+const REPORT="https://github.com/Pieterekxd123/plan_lo_13/issues/new?template=nowy-nauczyciel.yml";
+const reportURL=c=>REPORT+(c?"&skrot="+encodeURIComponent(c)+"&title="+encodeURIComponent("Nauczyciel: "+c):"");
 let state={tab:"k",key:CL[0],day:null,ptab:"k",yr:null,open:false};
 
 const link=(t,v)=>{const list=TABS.find(x=>x[0]==t)[2];const txt=t=="n"?surn(v):v;const ti=t=="n"&&TN[v]?` title="${esc(v+" – "+TN[v])}"`:"";return `<a href="#${t}-${list.indexOf(v)}"${ti}>${esc(txt)}</a>`};
@@ -260,7 +264,8 @@ function renderTeachers(){
   TS.forEach(c=>{const n=TN[c]||"";if(q&&!c.toLowerCase().includes(q)&&!n.toLowerCase().includes(q))return;
     if(!n&&!unk){unk=true;h+=`<div class=lbl style="grid-column:1/-1">Nazwisko nieznane</div>`}
     h+=`<a href="#n-${T.indexOf(c)}" aria-current="${state.tab=="n"&&c==state.key}">${esc(n?n.replace("?"," ?"):c)}<small>${n?esc(c):"—"}</small></a>`});
-  $("tlist").innerHTML=h||`<div class=none>Brak wyników</div>`;
+  h=(h||`<div class=none>Brak wyników</div>`)+`<a class=zgl href="${REPORT}" target="_blank" rel="noopener">Brakuje kogoś albo nazwisko jest błędne? <b>Zgłoś nauczyciela</b></a>`;
+  $("tlist").innerHTML=h;
 }
 function render(){
   const t=state.tab;
@@ -269,7 +274,7 @@ function render(){
   const slots=new Set();grid.forEach((d,di)=>d.forEach((c,h)=>{if(c.length)slots.add(di+"-"+h)}));
   const pre={k:"Klasa",n:"Nauczyciel",s:"Sala"}[t];
   $("title").textContent=state.key;
-  $("meta").innerHTML=(t=="n"?`<b>${esc(TN[state.key]?TN[state.key].replace("?"," (niepotwierdzone)"):"nazwisko nieznane")}</b> · `:"")+`${pre} · <b>${slots.size}</b> godz. lekcyjnych w tygodniu`+(t=="n"&&!Object.values(GROUP_T).includes(state.key)?" (bez grup międzyoddziałowych)":"");
+  $("meta").innerHTML=(t=="n"?`<b>${esc(TN[state.key]?TN[state.key].replace("?"," (niepotwierdzone)"):"nazwisko nieznane")}</b> · `:"")+`${pre} · <b>${slots.size}</b> godz. lekcyjnych w tygodniu`+(t=="n"&&!Object.values(GROUP_T).includes(state.key)?" (bez grup międzyoddziałowych)":"")+(t=="n"?` · <a class=rep href="${reportURL(state.key)}" target="_blank" rel="noopener">${TN[state.key]?"Błąd w nazwisku? Zgłoś":"Znasz nazwisko? Zgłoś"}</a>`:"");
   const now=VER=="next"?{day:-1,h:-1}:nowInfo();
   if(now.day>=0&&now.h>=0){const c=grid[now.day][now.h];$("now").innerHTML=`<b>${now.clock}</b> · `+(now.next?"Następna lekcja":"Teraz")+` (${now.h+1}., ${HRS[now.h]}): `+(c.length?c.map(x=>`<b>${esc(x.t)}</b>${x.g?" "+esc(x.g):""}`).join(" / "):"okienko / wolne")}else $("now").innerHTML="";
   if(VER=="next")$("now").innerHTML=`<b>NOWY plan</b> – zacznie obowiązywać od ${esc(UP.valid.replace(/\.$/,""))}. Aktualny plan wybierzesz przyciskiem „Aktualny” u góry.`;

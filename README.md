@@ -15,6 +15,8 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 
 ## Co możesz zrobić sam (z telefonu, w przeglądarce)
 
+**Zatwierdzić zgłoszenie nauczyciela:** każdy (z darmowym kontem GitHub) może wysłać formularz *Zgłoś nauczyciela* – link jest na stronie planu w zakładce Nauczyciele. Dostajesz e-mail; otwórz zgłoszenie, sprawdź je i dodaj etykietę **zatwierdzone** (*Labels*). Automat sam dopisze nazwisko, przebuduje stronę i zamknie zgłoszenie. Złe zgłoszenie po prostu zamknij.
+
 **Dopisać / poprawić nazwisko:** otwórz plik [`nauczyciele.txt`](nauczyciele.txt) → ołówek (*Edit*) → dopisz linię `SKRÓT = Imię Nazwisko` → *Commit changes*. Po kilku minutach strona się przebuduje.
 
 **Sprawdzić plan od razu (nie czekając na noc z niedzieli na poniedziałek):** zakładka *Actions* → *Aktualizacja planu lekcji* → *Run workflow*.

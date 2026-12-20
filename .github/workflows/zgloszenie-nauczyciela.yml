@@ -1,0 +1,75 @@
+name: Zgłoszenie nauczyciela
+
+# Gdy właściciel (albo współpracownik) doda do zgłoszenia „nauczyciel” etykietę „zatwierdzone”,
+# nazwisko zostaje dopisane do nauczyciele.txt, strona się przebudowuje, a zgłoszenie zamyka.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: aktualizacja-planu-zgloszenia
+  cancel-in-progress: false
+
+jobs:
+  dopisz:
+    if: github.event.label.name == 'zatwierdzone' && contains(github.event.issue.labels.*.name, 'nauczyciel')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Dopisz nazwisko do nauczyciele.txt
+        id: add
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'PY'
+          import os, re, pathlib
+          body = os.environ["BODY"]
+          def field(label):
+              m = re.search(r"###\s*" + re.escape(label) + r"[^\n]*\n+(.+?)(?:\n###|\Z)", body, re.S)
+              v = (m.group(1).strip() if m else "")
+              return "" if v == "_No response_" else v
+          code, name = field("Skrót z planu"), field("Imię i nazwisko")
+          ok = (re.fullmatch(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]{1,4}", code)
+                and re.fullmatch(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźżÀ-ž .'\-]{3,60}", name))
+          out = open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8")
+          if not ok:
+              out.write("ok=false\n"); raise SystemExit(0)
+          name = " ".join(name.split())
+          p = pathlib.Path("nauczyciele.txt"); lines = p.read_text(encoding="utf-8").splitlines()
+          found = False
+          for i, ln in enumerate(lines):
+              if not ln.lstrip().startswith("#") and "=" in ln and ln.split("=", 1)[0].strip() == code:
+                  lines[i] = f"{code} = {name}"; found = True
+          if not found:
+              lines.append(f"{code} = {name}")
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          out.write(f"ok=true\ncode={code}\nname={name}\nmode={'poprawiono' if found else 'dopisano'}\n")
+          PY
+      - name: Zapisz i przebuduj stronę
+        if: steps.add.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nauczyciele.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Nauczyciel ${{ steps.add.outputs.code }} – ${{ steps.add.outputs.name }} (zgłoszenie #${{ github.event.issue.number }})"
+            git push origin HEAD:main
+          fi
+          gh workflow run aktualizacja-planu.yml --ref main
+          gh issue close ${{ github.event.issue.number }} --comment "Zatwierdzone – ${{ steps.add.outputs.mode }}: **${{ steps.add.outputs.code }} = ${{ steps.add.outputs.name }}**. Strona zaktualizuje się w ciągu kilku minut. Dziękujemy!"
+      - name: Błędne zgłoszenie
+        if: steps.add.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue edit ${{ github.event.issue.number }} --remove-label zatwierdzone
+          gh issue comment ${{ github.event.issue.number }} --body "Nie udało się odczytać skrótu albo nazwiska (skrót: 1–4 litery/cyfry, nazwisko: 3–60 liter). Popraw zgłoszenie (Edit) i dodaj etykietę „zatwierdzone” jeszcze raz."

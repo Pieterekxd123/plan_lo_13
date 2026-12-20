@@ -1,0 +1,34 @@
+name: Zgłoś nauczyciela
+description: Podaj nazwisko nauczyciela do skrótu z planu (nowy nauczyciel albo poprawka).
+title: "Nauczyciel: "
+labels: ["nauczyciel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękujemy! Zgłoszenie zostanie sprawdzone i po zatwierdzeniu nazwisko pojawi się na stronie planu.
+  - type: input
+    id: skrot
+    attributes:
+      label: Skrót z planu
+      description: Dokładnie tak jak w planie, z wielkością liter (np. Kb, MA, ŁJ).
+      placeholder: np. Kb
+    validations:
+      required: true
+  - type: input
+    id: nazwisko
+    attributes:
+      label: Imię i nazwisko
+      placeholder: np. Jan Kowalski
+    validations:
+      required: true
+  - type: input
+    id: przedmiot
+    attributes:
+      label: Przedmiot (opcjonalnie)
+      placeholder: np. matematyka
+  - type: textarea
+    id: zrodlo
+    attributes:
+      label: Skąd to wiesz? (opcjonalnie)
+      description: Np. e-dziennik, lekcje z tą osobą.
