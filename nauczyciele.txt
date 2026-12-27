@@ -85,3 +85,4 @@ EŁ = Ewa Łańkut
 ZŁ = Zbigniew Łobas
 ŁJ = Joanna Łuczak
 GZ = Grzegorz Żakowicz
+ŁM = Łukasz Maskos-Nysler
