@@ -1,4 +1,11 @@
 {
- "od": 0,
- "historia": []
+ "od": 1798489749610,
+ "historia": [
+  {
+   "ts": 1798489749610,
+   "skrot": "AS",
+   "osoba": "Agnieszka Sobańska",
+   "decyzja": "odrzuc"
+  }
+ ]
 }
