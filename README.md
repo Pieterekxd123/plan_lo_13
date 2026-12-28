@@ -15,7 +15,11 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 
 ## Co możesz zrobić sam (z telefonu, w przeglądarce)
 
-**Zatwierdzić zgłoszenie nauczyciela:** każdy (z darmowym kontem GitHub) może wysłać formularz *Zgłoś nauczyciela* – link jest na stronie planu w zakładce Nauczyciele. Dostajesz e-mail; otwórz zgłoszenie, sprawdź je i dodaj etykietę **zatwierdzone** (*Labels*). Automat sam dopisze nazwisko, przebuduje stronę i zamknie zgłoszenie. Złe zgłoszenie po prostu zamknij.
+**Zgłoszenia nauczycieli (formularz bez logowania):** na stronie planu, w zakładce Nauczyciele, jest przycisk *Zgłoś nauczyciela* (skrót, imię, nazwisko, przedmioty). Zgłoszenia przyjmuje mały serwer na Cloudflare (`plan-lo13-zgloszenia.piotr-piec.workers.dev`), a **codziennie ok. 18:00** automat (`zgloszenia.py`) je ocenia:
+- **dodaje sam** – gdy skrót nie miał jeszcze nazwiska, litery skrótu pasują do imienia i nazwiska, a przedmioty do planu,
+- **odrzuca** – żarty, wulgaryzmy, skróty spoza planu, zgłoszenia, w których nic się nie zgadza,
+- **do sprawdzenia** – resztę (np. zmianę istniejącego nazwiska): powstaje zgłoszenie z etykietą *nauczyciel* – jeśli jest dobre, dodaj etykietę **zatwierdzone**, jeśli nie – zamknij.
+Po każdej analizie przychodzi e-mail z podsumowaniem.
 
 **Dopisać / poprawić nazwisko:** otwórz plik [`nauczyciele.txt`](nauczyciele.txt) → ołówek (*Edit*) → dopisz linię `SKRÓT = Imię Nazwisko` → *Commit changes*. Po kilku minutach strona się przebuduje.
 
@@ -32,6 +36,7 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 | `nauczyciele.txt` | nazwiska do skrótów – **jedyny plik, który zwykle trzeba edytować** |
 | `template.html` | wygląd i działanie strony |
 | `build.py` | pobieranie planu ze strony szkoły i budowanie `index.html` |
+| `zgloszenia.py` | codzienna analiza zgłoszeń nauczycieli z formularza |
 | `data/plan.json` | zapisany plan aktualny i przyszły (zmienia go automat) |
 | `index.html` | gotowa strona (zmienia ją automat – nie edytuj ręcznie) |
 | `info.html` | informacje prawne i źródła danych |

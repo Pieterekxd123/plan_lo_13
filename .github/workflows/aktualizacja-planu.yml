@@ -16,6 +16,7 @@ on:
       - info.html
       - sw.js
       - nauczyciele.txt
+      - zgloszenia.py
       - odswiez.txt
 
 permissions:

@@ -1,0 +1,54 @@
+name: Zgłoszenia nauczycieli z formularza
+
+# Codziennie ok. 18:00 (17:03 UTC = 18:03 zimą / 19:03 latem) analizuje zgłoszenia z formularza na stronie.
+on:
+  schedule:
+    - cron: "3 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: aktualizacja-planu-zgloszenia
+  cancel-in-progress: false
+
+jobs:
+  analiza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - name: Pobierz i oceń zgłoszenia
+        run: python zgloszenia.py
+      - name: Zapisz wyniki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nauczyciele.txt data/zgloszenia.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Bez zmian."; exit 0; fi
+          ADDED=$(git diff --cached --quiet -- nauczyciele.txt && echo no || echo yes)
+          git commit -m "Zgłoszenia nauczycieli z formularza – $(date +%d.%m.%Y)"
+          git push origin HEAD:main
+          if [ "$ADDED" = yes ]; then gh workflow run aktualizacja-planu.yml --ref main; fi
+      - name: Powiadomienia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          for f in .out/zgl/sprawdz-*.md; do
+            gh issue create --title "$(cat "${f%.md}.title")" --label nauczyciel --body-file "$f"
+          done
+          if [ -f .out/zgl/podsumowanie.md ]; then
+            url=$(gh issue create --title "Zgłoszenia nauczycieli – $(TZ=Europe/Warsaw date +%d.%m.%Y)" --body-file .out/zgl/podsumowanie.md)
+            gh issue close "${url##*/}" --comment "Podsumowanie automatyczne – nic nie trzeba robić (chyba że coś wygląda źle)."
+          fi
