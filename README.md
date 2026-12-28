@@ -14,14 +14,14 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 
 ## Co możesz zrobić sam (z telefonu, w przeglądarce)
 
-**Zgłoszenia nauczycieli (formularz bez logowania):** na stronie planu, w zakładce Nauczyciele, jest przycisk *Zgłoś nauczyciela* (skrót, imię, nazwisko, przedmioty). Zgłoszenia przyjmuje mały serwer na Cloudflare (`cloudflare-worker.js`, adres `plan-lo13-zgloszenia.piotr-piec.workers.dev`), a **codziennie ok. 18:00** automat (`zgloszenia.py`) je ocenia: pewne **dodaje sam**, żarty **odrzuca**, a wątpliwe (np. zmianę istniejącego nazwiska) odkłada **do sprawdzenia**.
+**Zgłoszenia nauczycieli (formularz bez logowania):** na stronie planu, w zakładce Nauczyciele, jest przycisk *Zgłoś nauczyciela* (skrót, imię, nazwisko, przedmioty). Zgłoszenia przyjmuje mały serwer na Cloudflare (`cloudflare-worker.js`, adres `plan-lo13-zgloszenia.piotr-piec.workers.dev`), a **codziennie ok. 14:00** automat (`zgloszenia.py`) je ocenia: pewne **dodaje sam**, żarty **odrzuca**, a wątpliwe (np. zmianę istniejącego nazwiska) odkłada **do sprawdzenia**.
 
 **Panel „XIII Zgłoszenia”** – https://pieterekxd123.github.io/plan_lo_13/admin.html (z hasłem; można dodać do ekranu telefonu jako osobną aplikację):
 - *Do sprawdzenia* – przyciski **Zatwierdź / Odrzuć**,
 - *Skróty bez nazwiska* – wpisz imię i nazwisko i stuknij **Dopisz**,
 - *Ostatnie zgłoszenia* – co zrobił automat; dodane nazwiska można **usunąć**,
 - *Ustawienia* – zmiana hasła (np. żeby przekazać panel następcy).
-Decyzje z panelu automat wprowadza co godzinę (strona aktualizuje się w ciągu ok. godziny).
+Decyzje z panelu automat wprowadza **raz na dobę, w nocy** – rano są już na stronie.
 Panel leży na GitHub Pages i czyta listy z GitHuba – samo otwieranie i przeglądanie panelu nie korzysta z Cloudflare (nawet gdy używa go kilka osób). Cloudflare dostaje tylko: formularze zgłoszeń, logowanie (raz na urządzeniu) i pojedyncze kliknięcia Zatwierdź / Odrzuć / Dopisz / Usuń.
 
 **Dopisać / poprawić nazwisko:** otwórz plik [`nauczyciele.txt`](nauczyciele.txt) → ołówek (*Edit*) → dopisz linię `SKRÓT = Imię Nazwisko` → *Commit changes*. Po kilku minutach strona się przebuduje.

@@ -2,10 +2,10 @@ name: Zgłoszenia nauczycieli z formularza
 
 on:
   schedule:
-    # codziennie ok. 18:00 (17:03 UTC = 18:03 zimą / 19:03 latem): analiza nowych zgłoszeń + decyzje z panelu
-    - cron: "3 17 * * *"
-    # co godzinę: tylko decyzje z panelu „XIII Zgłoszenia” (zatwierdź / odrzuć / usuń)
-    - cron: "41 * * * *"
+    # codziennie ok. 14:00 (13:03 UTC = 14:03 zimą / 15:03 latem): analiza nowych zgłoszeń z formularza
+    - cron: "3 13 * * *"
+    # codziennie w nocy (0:47 UTC = 1:47 zimą / 2:47 latem): wszystkie decyzje z panelu – rano są na stronie
+    - cron: "47 0 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - run: pip install requests beautifulsoup4
       - name: Zgłoszenia i decyzje
         run: |
-          if [ "${{ github.event.schedule }}" = "41 * * * *" ]; then python zgloszenia.py --decyzje; else python zgloszenia.py; fi
+          if [ "${{ github.event.schedule }}" = "3 13 * * *" ]; then python zgloszenia.py --zgloszenia; else python zgloszenia.py --decyzje; fi
       - name: Zapisz i opublikuj
         env:
           GH_TOKEN: ${{ github.token }}

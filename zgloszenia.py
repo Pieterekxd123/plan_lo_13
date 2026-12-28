@@ -6,7 +6,8 @@ Zgłoszenia przyjmuje Cloudflare Worker (ZGL_URL). Skrypt pobiera nowe zgłoszen
   • dodane     – nieznany dotąd skrót, litery skrótu pasują do imienia i nazwiska, przedmioty pasują do planu,
   • do sprawdzenia – wszystko pomiędzy (np. poprawka istniejącego nazwiska) → data/do-sprawdzenia.json,
                      skąd pokazuje je panel „XIII Zgłoszenia” (admin.html) z przyciskami Zatwierdź / Odrzuć.
-Decyzje z panelu zapisuje Worker; ten skrypt (uruchamiany co godzinę z --decyzje) wprowadza je do nauczyciele.txt.
+Decyzje z panelu zapisuje Worker; ten skrypt (uruchamiany w nocy z --decyzje) wprowadza je do nauczyciele.txt.
+Analiza nowych zgłoszeń: codziennie ok. 14:00 (--zgloszenia). Bez opcji – oba kroki (np. przy ręcznym uruchomieniu).
 """
 import datetime
 import json
@@ -150,13 +151,14 @@ def apply_decisions(state, pending, lines):
 
 def main():
     only_decisions = "--decyzje" in sys.argv
+    only_submissions = "--zgloszenia" in sys.argv
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"od": 0, "historia": []}
     pending = json.loads(PENDING.read_text(encoding="utf-8")) if PENDING.exists() else []
     lines = read_lines()
     before = list(lines)
 
     try:
-        done = apply_decisions(state, pending, lines)
+        done = [] if only_submissions else apply_decisions(state, pending, lines)
         items = [] if only_decisions else get("/zgloszenia", state["od"])["zgloszenia"]
     except Exception as e:
         print(f"Nie udało się połączyć z serwerem zgłoszeń: {e}")

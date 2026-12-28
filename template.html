@@ -201,7 +201,7 @@ footer a{color:inherit}
  <div class="sheet">
   <button class="x" id="zglclose" type="button" aria-label="Zamknij">×</button>
   <h2 id="zgltitle">Zgłoś nauczyciela</h2>
-  <p>Podaj nazwisko do skrótu z planu. Zgłoszenia są sprawdzane codziennie ok. 18:00 – prawdziwe trafiają na stronę.</p>
+  <p>Podaj nazwisko do skrótu z planu. Zgłoszenia są sprawdzane codziennie ok. 14:00 – prawdziwe trafiają na stronę.</p>
   <form id="zglform" class="zf" novalidate>
    <label>Skrót z planu<input id="zf-skrot" name="skrot" list="zf-codes" required maxlength="6" autocomplete="off" autocapitalize="off" placeholder="np. Kb"></label>
    <datalist id="zf-codes"></datalist>
@@ -382,7 +382,7 @@ let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n
 if(!location.hash){try{const s=localStorage.getItem("lo13plan");if(s)history.replaceState(null,"",s)}catch(e){}}
 fromHash();
 // godzina brana z zegara telefonu: odświeżanie co 20 s i po powrocie do aplikacji
-// --- formularz „Zgłoś nauczyciela” (bez logowania; zgłoszenia sprawdzane codziennie ok. 18:00)
+// --- formularz „Zgłoś nauczyciela” (bez logowania; zgłoszenia sprawdzane codziennie ok. 14:00)
 {const m=$("zglmodal"),f=$("zglform"),msg=$("zf-msg"),send=$("zf-send");
  const onGH=location.hostname.endsWith("github.io");
  const open=code=>{$("zf-codes").innerHTML=TS.map(c=>`<option value="${esc(c)}">${esc(TN[c]||"nazwisko nieznane")}</option>`).join("");
@@ -401,7 +401,7 @@ fromHash();
    send.disabled=true;msg.className="zmsg";msg.textContent="Wysyłanie…";
    try{const r=await fetch(ZGL_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
      const j=await r.json().catch(()=>({}));
-     if(r.ok&&j.ok){msg.className="zmsg ok";msg.textContent="Dziękujemy! Zgłoszenie zostanie sprawdzone "+(new Date().getHours()<18?"dziś":"jutro")+" ok. 18:00.";f.reset();setTimeout(()=>{if(!m.hidden)close()},2500)}
+     if(r.ok&&j.ok){msg.className="zmsg ok";msg.textContent="Dziękujemy! Zgłoszenie zostanie sprawdzone "+(new Date().getHours()<14?"dziś":"jutro")+" ok. 14:00.";f.reset();setTimeout(()=>{if(!m.hidden)close()},2500)}
      else{msg.className="zmsg err";msg.textContent=j.error||"Nie udało się wysłać – spróbuj ponownie."}
    }catch(err){msg.className="zmsg err";msg.textContent="Nie udało się wysłać – sprawdź internet i spróbuj ponownie."}
    send.disabled=!onGH});

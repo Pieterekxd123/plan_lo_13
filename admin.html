@@ -89,7 +89,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:44px;di
       </form>
       <p class="note">Hasło możesz przekazać następcy, który ma dalej zatwierdzać zgłoszenia.</p>
     </details>
-    <p class="note">Zatwierdzone i usunięte nazwiska pojawiają się na stronie planu w ciągu ok. godziny. Nowe zgłoszenia są sprawdzane codziennie ok. 18:00. Dodaj ten panel do ekranu telefonu tak jak plan (Udostępnij → „Do ekranu początkowego” / ⋮ → „Dodaj do ekranu głównego”).</p>
+    <p class="note">Decyzje z panelu są wprowadzane w nocy – zatwierdzone i usunięte nazwiska są na stronie planu następnego dnia rano. Nowe zgłoszenia z formularza pojawiają się tu codziennie ok. 14:00. Dodaj ten panel do ekranu telefonu tak jak plan (Udostępnij → „Do ekranu początkowego” / ⋮ → „Dodaj do ekranu głównego”).</p>
     <p class="note"><a href="./">← Plan lekcji</a></p>
   </main>
 </div>
@@ -107,7 +107,7 @@ const msg=(el,t,cls)=>{el.className="msg"+(cls?" "+cls:"");el.textContent=t||""}
 
 async function login(p){pass=p;await post("/admin/login",{});try{localStorage.setItem("lo13admin",p)}catch(e){}$("login").hidden=true;$("app").hidden=false;load()}
 
-// Decyzje wysłane z TEGO urządzenia, jeszcze niewprowadzone przez automat (wprowadza co godzinę).
+// Decyzje wysłane z TEGO urządzenia, jeszcze niewprowadzone przez automat (wprowadza w nocy).
 // Trzymane lokalnie, żeby panel nie pytał Cloudflare przy każdym otwarciu – oszczędza limit.
 let decided=new Map();
 const LKEY="lo13admin-dec";
@@ -124,7 +124,7 @@ async function load(){
     renderPending(pend);renderMissing(miss);renderHist(state.historia||[]);msg($("appmsg"),"");
   }catch(e){msg($("appmsg"),"Nie udało się wczytać danych – sprawdź internet. ("+e.message+")","err")}
 }
-const LBL={zatwierdz:"zatwierdzone – czeka na wprowadzenie",odrzuc:"odrzucone",usun:"usunięte – czeka na wprowadzenie"};
+const LBL={zatwierdz:"zatwierdzone – na stronie jutro rano",odrzuc:"odrzucone",usun:"usunięte – zniknie jutro rano"};
 function renderPending(list){
   const open=list.filter(p=>!decided.has(p.id));
   $("cnt").textContent=open.length?open.length+" do decyzji":"";
@@ -152,7 +152,7 @@ function renderHist(h){
 async function decide(btn,body){
   btn.disabled=true;
   try{await post("/admin/decyzja",body);const key=body.id||("x:"+body.skrot+"|"+body.osoba);
-    saveLocal([...loadLocal(),{key,decyzja:body.decyzja,ts:Date.now()}]);await load();msg($("appmsg"),body.decyzja=="odrzuc"?"Odrzucono.":"Zapisano – na stronie planu w ciągu ok. godziny.","okm")}
+    saveLocal([...loadLocal(),{key,decyzja:body.decyzja,ts:Date.now()}]);await load();msg($("appmsg"),body.decyzja=="odrzuc"?"Odrzucono.":"Zapisano – na stronie planu jutro rano.","okm")}
   catch(e){btn.disabled=false;msg($("appmsg"),e.message,"err");if(/hasło/i.test(e.message))logout()}
 }
 $("pending").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const c=b.closest(".card");decide(b,{id:c.dataset.id,decyzja:b.dataset.d,skrot:c.dataset.skrot,osoba:c.dataset.osoba})});
