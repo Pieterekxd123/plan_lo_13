@@ -53,7 +53,7 @@ jobs:
           if [ "${{ steps.build.outcome }}" != "success" ]; then MSG="Strona szkoły niedostępna – plan bez zmian"
           elif git diff --quiet -- index.html data/plan.json; then MSG="Sprawdzono plan – bez zmian"
           else MSG="Automatyczna aktualizacja planu lekcji"; fi
-          git add index.html data/plan.json ostatnie-sprawdzenie.txt
+          git add index.html data/plan.json data/brak-nazwisk.json ostatnie-sprawdzenie.txt
           git commit -m "$MSG"
           git push origin HEAD:main
           git push --force origin HEAD:gh-pages
@@ -75,7 +75,8 @@ jobs:
               gh issue close "$num" --comment "$done_msg"
             fi
           }
-          sync_issue "Brakujące nazwiska nauczycieli" .out/brak-nazwisk.md "Wszystkie skróty mają już nazwiska – zamknięte automatycznie."
+          # skróty bez nazwiska pokazuje panel „XIII Zgłoszenia” (admin.html) – bez zgłoszeń na GitHubie
+          sync_issue "Brakujące nazwiska nauczycieli" /dev/null/brak "Brakujące nazwiska są teraz w panelu XIII Zgłoszenia."
           sync_issue "Nie udało się pobrać planu ze strony szkoły" .out/blad.md "Plan znowu pobiera się poprawnie – zamknięte automatycznie."
           # nowy plan: osobne zgłoszenie dla każdej daty
           if [ -f .out/nowy-plan.md ]; then

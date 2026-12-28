@@ -4,9 +4,9 @@
 Zgłoszenia przyjmuje Cloudflare Worker (ZGL_URL). Skrypt pobiera nowe zgłoszenia i ocenia każde:
   • odrzucone  – żart / wulgaryzm / skrót, którego nie ma w planie / nic się nie zgadza,
   • dodane     – nieznany dotąd skrót, litery skrótu pasują do imienia i nazwiska, przedmioty pasują do planu,
-  • do sprawdzenia – wszystko pomiędzy (np. poprawka istniejącego nazwiska) → zgłoszenie na GitHubie,
-                     które właściciel zatwierdza etykietą „zatwierdzone”.
-Wyniki dla automatu trafiają do .out/zgl/ (patrz .github/workflows/zgloszenia-codzienne.yml).
+  • do sprawdzenia – wszystko pomiędzy (np. poprawka istniejącego nazwiska) → data/do-sprawdzenia.json,
+                     skąd pokazuje je panel „XIII Zgłoszenia” (admin.html) z przyciskami Zatwierdź / Odrzuć.
+Decyzje z panelu zapisuje Worker; ten skrypt (uruchamiany co godzinę z --decyzje) wprowadza je do nauczyciele.txt.
 """
 import datetime
 import json
@@ -20,10 +20,10 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402  (load_names, teacher_subjects)
 
-ZGL_URL = "https://plan-lo13-zgloszenia.piotr-piec.workers.dev/zgloszenia"
+API = "https://plan-lo13-zgloszenia.piotr-piec.workers.dev"
+PENDING = Path(__file__).resolve().parent / "data" / "do-sprawdzenia.json"
 HERE = Path(__file__).resolve().parent
 STATE = HERE / "data" / "zgloszenia.json"
-OUT = HERE / ".out" / "zgl"
 
 BAD = ["kurw", "chuj", "huj", "pizd", "jeba", "jebi", "pierdol", "cipa", "kutas", "fiut", "szmat", "cwel",
        "pedal", "gown", "sraj", "dupa", "dupek", "debil", "idiot", "kretyn", "penis", "sex", "seks", "xd",
@@ -102,73 +102,102 @@ def analyse(z, codes, tn):
     return "sprawdz", code, full, why
 
 
+def read_lines():
+    return (HERE / "nauczyciele.txt").read_text(encoding="utf-8").splitlines()
+
+
+def write_lines(lines):
+    (HERE / "nauczyciele.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def set_name(lines, code, full):
+    for i, ln in enumerate(lines):
+        if not ln.lstrip().startswith("#") and "=" in ln and ln.split("=", 1)[0].strip() == code:
+            lines[i] = f"{code} = {full}"
+            return
+    lines.append(f"{code} = {full}")
+
+
+def remove_name(lines, code, full):
+    return [ln for ln in lines if ln.lstrip().startswith("#") or "=" not in ln
+            or not (ln.split("=", 1)[0].strip() == code and (not full or fold(ln.split("=", 1)[1].strip()) == fold(full)))]
+
+
+def get(path, od):
+    r = requests.get(API + path, params={"od": od}, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def apply_decisions(state, pending, lines):
+    """Wprowadza decyzje z panelu. Zwraca listę opisów zmian."""
+    done = []
+    for d in get("/decyzje", state.get("dec_od", 0))["decyzje"]:
+        state["dec_od"] = max(state.get("dec_od", 0), d["ts"])
+        code, full, dec = d["skrot"], d.get("osoba", ""), d["decyzja"]
+        if dec == "zatwierdz" and full:
+            set_name(lines, code, full)
+            done.append(("zatwierdzone", code, full))
+        elif dec == "usun":
+            lines[:] = remove_name(lines, code, full)
+            done.append(("usunięte", code, full))
+        else:
+            done.append(("odrzucone ręcznie", code, full))
+        pending[:] = [p for p in pending if p["id"] != d.get("zgloszenie")]
+        state["historia"].append({"ts": d["ts"], "skrot": code, "osoba": full, "decyzja": done[-1][0]})
+    return done
+
+
 def main():
+    only_decisions = "--decyzje" in sys.argv
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"od": 0, "historia": []}
-    OUT.mkdir(parents=True, exist_ok=True)
-    for f in OUT.glob("*"):
-        f.unlink()
+    pending = json.loads(PENDING.read_text(encoding="utf-8")) if PENDING.exists() else []
+    lines = read_lines()
+    before = list(lines)
+
     try:
-        r = requests.get(ZGL_URL, params={"od": state["od"]}, timeout=30)
-        r.raise_for_status()
-        items = r.json()["zgloszenia"]
+        done = apply_decisions(state, pending, lines)
+        items = [] if only_decisions else get("/zgloszenia", state["od"])["zgloszenia"]
     except Exception as e:
-        print(f"Nie udało się pobrać zgłoszeń: {e}")
+        print(f"Nie udało się połączyć z serwerem zgłoszeń: {e}")
         return 2
-    if not items:
+    for x in done:
+        print("Decyzja z panelu:", *x)
+
+    if items:
+        plan = json.loads((HERE / "data" / "plan.json").read_text(encoding="utf-8"))
+        codes = {}
+        for p in (plan["cur"], plan.get("next")):
+            if p:
+                for c, s in build.teacher_subjects(p).items():
+                    codes.setdefault(c, set()).update(s)
+        tn = {ln.split("=", 1)[0].strip(): ln.split("=", 1)[1].strip()
+              for ln in lines if "=" in ln and not ln.lstrip().startswith("#")}
+        added_now = {}
+        for z in items:
+            dec, code, full, why = analyse(z, codes, {**tn, **added_now})
+            if dec == "dodaj" and code in added_now and fold(added_now[code]) != fold(full):
+                dec, why = "sprawdz", why + [f"w tym samym dniu zgłoszono też: {added_now[code]}"]
+            if dec == "dodaj":
+                added_now[code] = full
+                set_name(lines, code, full)
+            if dec == "sprawdz":
+                pending.append({"id": z["id"], "ts": z["ts"], "skrot": code, "osoba": full,
+                                "przedmioty": z.get("przedmioty", ""), "powody": why})
+            state["historia"].append({"ts": z["ts"], "skrot": code, "osoba": full,
+                                      "decyzja": {"dodaj": "dodane automatycznie", "sprawdz": "do sprawdzenia",
+                                                  "odrzuc": "odrzucone automatycznie", "bez_zmian": "bez zmian"}[dec],
+                                      "powody": why})
+            state["od"] = max(state["od"], z["ts"])
+            print(f"{dec:9} {code:4} {full} | {'; '.join(why)}")
+    elif not only_decisions:
         print("Brak nowych zgłoszeń.")
-        return 0
 
-    plan = json.loads((HERE / "data" / "plan.json").read_text(encoding="utf-8"))
-    codes = {}
-    for p in (plan["cur"], plan.get("next")):
-        if p:
-            for c, s in build.teacher_subjects(p).items():
-                codes.setdefault(c, set()).update(s)
-    tn = build.load_names()
-    names_path = HERE / "nauczyciele.txt"
-    lines = names_path.read_text(encoding="utf-8").splitlines()
-
-    res = {"dodaj": [], "sprawdz": [], "odrzuc": [], "bez_zmian": []}
-    added_now = {}
-    for z in items:
-        dec, code, full, why = analyse(z, codes, {**tn, **added_now})
-        if dec == "dodaj" and code in added_now and fold(added_now[code]) != fold(full):
-            dec, why = "sprawdz", why + [f"w tym samym dniu zgłoszono też: {added_now[code]}"]
-        if dec == "dodaj":
-            added_now[code] = full
-        res[dec].append((z, code, full, why))
-        state["historia"].append({"ts": z["ts"], "skrot": code, "osoba": full, "decyzja": dec})
-        state["od"] = max(state["od"], z["ts"])
     state["historia"] = state["historia"][-300:]
-
-    for code, full in added_now.items():
-        lines.append(f"{code} = {full}")
-    if added_now:
-        names_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if lines != before:
+        write_lines(lines)
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-
-    for i, (z, code, full, why) in enumerate(res["sprawdz"]):
-        imie, nazw = full.split(" ", 1) if " " in full else (full, "")
-        (OUT / f"sprawdz-{i}.md").write_text(
-            f"### Skrót z planu\n\n{code}\n\n### Imię i nazwisko\n\n{full}\n\n"
-            f"### Przedmiot (opcjonalnie)\n\n{z.get('przedmioty') or '_No response_'}\n\n"
-            f"### Wynik automatycznej analizy\n\n" + "\n".join(f"- {w}" for w in why) +
-            "\n\nZgłoszenie z formularza na stronie planu. Jeśli jest prawdziwe, dodaj etykietę **zatwierdzone** – "
-            "nazwisko trafi na stronę. Jeśli nie, po prostu zamknij zgłoszenie.\n", encoding="utf-8")
-        (OUT / f"sprawdz-{i}.title").write_text(f"Nauczyciel: {code} – do sprawdzenia", encoding="utf-8")
-
-    def block(title, rows):
-        if not rows:
-            return ""
-        return f"\n**{title} ({len(rows)})**\n\n" + "\n".join(
-            f"- `{c}` – {f}  \n  <sub>{'; '.join(w)}</sub>" for _, c, f, w in rows) + "\n"
-    summary = (f"Zgłoszenia z formularza na stronie planu – analiza z {datetime.date.today():%d.%m.%Y}.\n"
-               + block("Dodane automatycznie", res["dodaj"])
-               + block("Do sprawdzenia (osobne zgłoszenia z etykietą „nauczyciel”)", res["sprawdz"])
-               + block("Odrzucone", res["odrzuc"])
-               + block("Bez zmian (nazwisko już było)", res["bez_zmian"]))
-    (OUT / "podsumowanie.md").write_text(summary, encoding="utf-8")
-    print(summary)
+    PENDING.write_text(json.dumps(pending, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

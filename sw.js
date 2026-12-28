@@ -1,8 +1,8 @@
 // Plan lekcji LO XIII – praca offline.
 // Strona z planem: z internetu, gdy jest (od razu najnowsze dane);
 // bez internetu – ostatnia wersja zapisana na telefonie.
-const CACHE = "plan-lo13-v3";
-const CORE = ["./", "./index.html", "./info.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "plan-lo13-v4";
+const CORE = ["./", "./index.html", "./info.html", "./admin.html", "./admin.webmanifest", "./admin-icon-192.png", "./admin-icon-512.png", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -22,6 +22,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const font = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== self.location.origin && !font) return;
+  if (url.pathname.includes("/data/")) return;   // listy dla panelu – zawsze z internetu
   const isIndex = url.origin === self.location.origin && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
   const page = req.mode === "navigate" || isIndex || url.pathname.endsWith(".html");
 

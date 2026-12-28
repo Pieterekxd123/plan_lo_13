@@ -1,6 +1,7 @@
 {
   "name": "Plan lekcji LO XIII",
   "short_name": "Plan XIII",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

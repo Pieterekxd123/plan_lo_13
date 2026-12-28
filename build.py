@@ -245,6 +245,9 @@ def main():
             for code_, subs in teacher_subjects(p).items():
                 if code_ not in tn:
                     missing.setdefault(code_, set()).update(subs)
+    (HERE / "data" / "brak-nazwisk.json").write_text(json.dumps(
+        [{"skrot": c, "przedmioty": sorted(s - {"GW"}) or sorted(s)} for c, s in sorted(missing.items())],
+        ensure_ascii=False, indent=1), encoding="utf-8")
     if missing:
         rows = "\n".join(f"| `{c}` | {', '.join(sorted(s))} |" for c, s in sorted(missing.items()))
         (OUT / "brak-nazwisk.md").write_text(

@@ -5,7 +5,10 @@
    "ts": 1798489749610,
    "skrot": "AS",
    "osoba": "Agnieszka Sobańska",
-   "decyzja": "odrzuc"
+   "decyzja": "odrzucone automatycznie",
+   "powody": [
+    "niedozwolone lub żartobliwe słowo (test)"
+   ]
   }
  ]
 }

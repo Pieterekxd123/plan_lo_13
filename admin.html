@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>XIII Zgłoszenia</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="admin-apple-touch-icon.png">
+<meta name="theme-color" content="#e4002b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XIII Zgłoszenia">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Panel właściciela strony planu: zatwierdzanie zgłoszeń nazwisk nauczycieli */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--green:#1a7f37}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:12px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:20px;font-weight:800;font-stretch:112%}
+header button{min-height:40px;border:2px solid #fff;background:none;color:#fff;font-weight:700;font-size:14px;padding:0 12px;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:14px max(5vw,16px) 40px}
+h2{font-size:18px;font-weight:800;margin:22px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+.card{border:2px solid var(--line);padding:12px 14px;margin-bottom:12px;background:var(--bg)}
+.card.done{opacity:.55}
+.who{font-size:20px;font-weight:800;line-height:1.2}
+.who code{font:inherit;background:var(--ink);color:var(--bg);padding:0 6px;margin-right:6px}
+.sub{color:var(--mute);font-size:13.5px;margin-top:2px}
+.why{margin:8px 0 10px;padding-left:18px;font-size:14px}
+.why li{margin-bottom:2px}
+.why .bad{color:var(--red)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok,.no,.del{min-height:48px;border:0;font-weight:800;font-size:16px;cursor:pointer}
+.ok{background:var(--green);color:#fff}.no{background:var(--soft);border:2px solid var(--line)}
+.del{min-height:36px;font-size:13px;font-weight:700;background:none;border:1.5px solid var(--line);padding:0 10px}
+button:disabled{opacity:.5}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.hist b{font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:2px;background:var(--soft);margin-left:4px;white-space:nowrap}
+.tag.g{background:#d9f2df;color:#0b5a23}.tag.r{background:#fde0e4;color:#9b001d}.tag.y{background:#fff1c2;color:#6b4e00}
+.empty{color:var(--mute);padding:10px 0}
+.msg{min-height:1.3em;font-size:14px;margin:6px 0}
+.msg.err{color:var(--red);font-weight:700}.msg.okm{color:var(--green);font-weight:700}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:10px}
+input{display:block;width:100%;height:48px;margin-top:4px;font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:0;padding:0 12px}
+input:focus{border-color:var(--ink);outline:none}
+.big{display:block;width:100%;min-height:50px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.login{max-width:420px;margin:12vh auto 0;padding:0 max(5vw,16px)}
+.login h1{font-size:28px;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.note{font-size:13.5px;color:var(--mute)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <h1>XIII Zgłoszenia</h1>
+  <p class="note">Panel do zatwierdzania nazwisk nauczycieli zgłoszonych przez formularz na stronie planu.</p>
+  <form id="loginf">
+    <label>Hasło<input type="password" id="pass" autocomplete="current-password" required></label>
+    <p class="msg" id="loginmsg"></p>
+    <button class="big" type="submit">Zaloguj</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header><h1>XIII Zgłoszenia</h1><div><button id="refresh" type="button">Odśwież</button> <button id="logout" type="button">Wyloguj</button></div></header>
+  <main>
+    <p class="msg" id="appmsg"></p>
+    <h2>Do sprawdzenia <small id="cnt"></small></h2>
+    <div id="pending"></div>
+    <h2>Skróty bez nazwiska <small id="mcnt"></small></h2>
+    <div id="missing"></div>
+    <h2>Ostatnie zgłoszenia <small>decyzje automatu i Twoje</small></h2>
+    <div id="hist"></div>
+    <h2>Ustawienia</h2>
+    <details>
+      <summary>Zmień hasło</summary>
+      <form id="passf">
+        <label>Nowe hasło (min. 8 znaków)<input type="password" id="new1" autocomplete="new-password" minlength="8" required></label>
+        <label>Powtórz nowe hasło<input type="password" id="new2" autocomplete="new-password" minlength="8" required></label>
+        <p class="msg" id="passmsg"></p>
+        <button class="big" type="submit">Zapisz nowe hasło</button>
+      </form>
+      <p class="note">Hasło możesz przekazać następcy, który ma dalej zatwierdzać zgłoszenia.</p>
+    </details>
+    <p class="note">Zatwierdzone i usunięte nazwiska pojawiają się na stronie planu w ciągu ok. godziny. Nowe zgłoszenia są sprawdzane codziennie ok. 18:00. Dodaj ten panel do ekranu telefonu tak jak plan (Udostępnij → „Do ekranu początkowego” / ⋮ → „Dodaj do ekranu głównego”).</p>
+    <p class="note"><a href="./">← Plan lekcji</a></p>
+  </main>
+</div>
+
+<script>
+{
+const API="https://plan-lo13-zgloszenia.piotr-piec.workers.dev";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ts=>new Date(ts).toLocaleString("pl-PL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+let pass="";try{pass=localStorage.getItem("lo13admin")||""}catch(e){}
+const post=async(path,body)=>{const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({haslo:pass,...body})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"Błąd połączenia.");return j};
+const getJSON=async u=>{const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const msg=(el,t,cls)=>{el.className="msg"+(cls?" "+cls:"");el.textContent=t||""};
+
+async function login(p){pass=p;await post("/admin/login",{});try{localStorage.setItem("lo13admin",p)}catch(e){}$("login").hidden=true;$("app").hidden=false;load()}
+
+let decided=new Map();      // decyzje z panelu jeszcze niewprowadzone przez automat: id zgłoszenia / skrót → decyzja
+async function load(){
+  msg($("appmsg"),"Wczytywanie…");
+  try{
+    const state=await getJSON("data/zgloszenia.json");
+    const [pend,dec,miss]=await Promise.all([getJSON("data/do-sprawdzenia.json"),getJSON(API+"/decyzje?od="+(state.dec_od||0)),getJSON("data/brak-nazwisk.json").catch(()=>[])]);
+    decided=new Map();(dec.decyzje||[]).forEach(d=>{decided.set(d.zgloszenie||("x:"+d.skrot+"|"+d.osoba),d.decyzja)});
+    renderPending(pend);renderMissing(miss);renderHist(state.historia||[]);msg($("appmsg"),"");
+  }catch(e){msg($("appmsg"),"Nie udało się wczytać danych – sprawdź internet. ("+e.message+")","err")}
+}
+const LBL={zatwierdz:"zatwierdzone – czeka na wprowadzenie",odrzuc:"odrzucone",usun:"usunięte – czeka na wprowadzenie"};
+function renderPending(list){
+  const open=list.filter(p=>!decided.has(p.id));
+  $("cnt").textContent=open.length?open.length+" do decyzji":"";
+  document.title=(open.length?"("+open.length+") ":"")+"XIII Zgłoszenia";
+  $("pending").innerHTML=list.length?list.slice().reverse().map(p=>{const d=decided.get(p.id);return `<div class="card${d?" done":""}" data-id="${esc(p.id)}" data-skrot="${esc(p.skrot)}" data-osoba="${esc(p.osoba)}">
+    <div class=who><code>${esc(p.skrot)}</code>${esc(p.osoba)}</div>
+    <div class=sub>${esc(p.przedmioty||"bez przedmiotów")} · ${fmt(p.ts)}</div>
+    <ul class=why>${(p.powody||[]).map(w=>`<li class="${/NIE |zmiana istniejącego|ma już skrót|nie podano/.test(w)?"bad":""}">${esc(w)}</li>`).join("")}</ul>
+    ${d?`<b>${esc(LBL[d])}</b>`:`<div class=row><button class=ok data-d=zatwierdz>Zatwierdź</button><button class=no data-d=odrzuc>Odrzuć</button></div>`}
+  </div>`}).join(""):`<p class=empty>Nic do sprawdzenia.</p>`;
+}
+function renderMissing(list){
+  $("mcnt").textContent=list.length?list.length+" skr.":"";
+  $("missing").innerHTML=list.length?list.map(m=>{const d=[...decided.entries()].find(([k])=>k.startsWith("x:"+m.skrot+"|"));
+    return `<div class=card data-skrot="${esc(m.skrot)}"><div class=who><code>${esc(m.skrot)}</code><span class=sub>${esc((m.przedmioty||[]).join(", "))}</span></div>
+    ${d?`<b>${esc(LBL[d[1]])}</b>`:`<div class=row style="grid-template-columns:1fr auto;margin-top:8px"><input aria-label="Imię i nazwisko dla ${esc(m.skrot)}" placeholder="Imię Nazwisko" maxlength="80"><button class=ok data-add style="padding:0 16px">Dopisz</button></div>`}</div>`}).join(""):`<p class=empty>Wszystkie skróty mają nazwiska.</p>`;
+}
+const TAG={"dodane automatycznie":"g","zatwierdzone":"g","odrzucone automatycznie":"r","odrzucone ręcznie":"r","usunięte":"r","do sprawdzenia":"y","bez zmian":""};
+function renderHist(h){
+  const rows=h.slice(-40).reverse();
+  $("hist").innerHTML=rows.length?rows.map(x=>{const can=(x.decyzja=="dodane automatycznie"||x.decyzja=="zatwierdzone");const d=decided.get("x:"+x.skrot+"|"+x.osoba);
+    return `<div class=hist data-skrot="${esc(x.skrot)}" data-osoba="${esc(x.osoba)}"><div><b>${esc(x.skrot)}</b> ${esc(x.osoba)} <span class="tag ${TAG[x.decyzja]||""}">${esc(x.decyzja)}</span><div class=sub>${fmt(x.ts)}${x.powody?" · "+esc(x.powody.join("; ")):""}</div></div>
+    ${can?(d?`<span class=sub>${esc(LBL[d])}</span>`:`<button class=del data-del>Usuń</button>`):""}</div>`}).join(""):`<p class=empty>Brak zgłoszeń.</p>`;
+}
+async function decide(btn,body){
+  btn.disabled=true;
+  try{await post("/admin/decyzja",body);decided.set(body.id||("x:"+body.skrot+"|"+body.osoba),body.decyzja);await load();msg($("appmsg"),body.decyzja=="odrzuc"?"Odrzucono.":"Zapisano – na stronie planu w ciągu ok. godziny.","okm")}
+  catch(e){btn.disabled=false;msg($("appmsg"),e.message,"err");if(/hasło/i.test(e.message))logout()}
+}
+$("pending").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const c=b.closest(".card");decide(b,{id:c.dataset.id,decyzja:b.dataset.d,skrot:c.dataset.skrot,osoba:c.dataset.osoba})});
+$("missing").addEventListener("click",e=>{const b=e.target.closest("button[data-add]");if(!b)return;const c=b.closest(".card");const v=c.querySelector("input").value.trim().replace(/\s+/g," ");
+  if(!/^\S+\s+\S+/.test(v)){msg($("appmsg"),"Wpisz imię i nazwisko.","err");return}
+  decide(b,{id:"",decyzja:"zatwierdz",skrot:c.dataset.skrot,osoba:v})});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;const r=b.closest(".hist");
+  if(b.dataset.sure){decide(b,{id:"",decyzja:"usun",skrot:r.dataset.skrot,osoba:r.dataset.osoba})}else{b.dataset.sure=1;b.textContent="Na pewno usunąć?"}});
+function logout(){pass="";try{localStorage.removeItem("lo13admin")}catch(e){}$("app").hidden=true;$("login").hidden=false;$("pass").value=""}
+$("logout").addEventListener("click",logout);
+$("refresh").addEventListener("click",load);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pass)load()});
+$("loginf").addEventListener("submit",async e=>{e.preventDefault();msg($("loginmsg"),"Sprawdzanie…");try{await login($("pass").value)}catch(err){msg($("loginmsg"),err.message,"err")}});
+$("passf").addEventListener("submit",async e=>{e.preventDefault();const a=$("new1").value,b=$("new2").value;
+  if(a.length<8)return msg($("passmsg"),"Hasło musi mieć co najmniej 8 znaków.","err");
+  if(a!==b)return msg($("passmsg"),"Hasła się różnią.","err");
+  try{await post("/admin/haslo",{nowe:a});pass=a;try{localStorage.setItem("lo13admin",a)}catch(e){}$("passf").reset();msg($("passmsg"),"Hasło zmienione.","okm")}catch(err){msg($("passmsg"),err.message,"err")}});
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
+if(pass)login(pass).catch(()=>{logout()});else $("pass").focus();
+}
+</script>
+</body>
+</html>
