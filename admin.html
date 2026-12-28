@@ -107,13 +107,20 @@ const msg=(el,t,cls)=>{el.className="msg"+(cls?" "+cls:"");el.textContent=t||""}
 
 async function login(p){pass=p;await post("/admin/login",{});try{localStorage.setItem("lo13admin",p)}catch(e){}$("login").hidden=true;$("app").hidden=false;load()}
 
-let decided=new Map();      // decyzje z panelu jeszcze niewprowadzone przez automat: id zgłoszenia / skrót → decyzja
+// Decyzje wysłane z TEGO urządzenia, jeszcze niewprowadzone przez automat (wprowadza co godzinę).
+// Trzymane lokalnie, żeby panel nie pytał Cloudflare przy każdym otwarciu – oszczędza limit.
+let decided=new Map();
+const LKEY="lo13admin-dec";
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){return[]}};
+const saveLocal=a=>{try{localStorage.setItem(LKEY,JSON.stringify(a))}catch(e){}};
 async function load(){
   msg($("appmsg"),"Wczytywanie…");
   try{
-    const state=await getJSON("data/zgloszenia.json");
-    const [pend,dec,miss]=await Promise.all([getJSON("data/do-sprawdzenia.json"),getJSON(API+"/decyzje?od="+(state.dec_od||0)),getJSON("data/brak-nazwisk.json").catch(()=>[])]);
-    decided=new Map();(dec.decyzje||[]).forEach(d=>{decided.set(d.zgloszenie||("x:"+d.skrot+"|"+d.osoba),d.decyzja)});
+    // wszystko z GitHub Pages – zero zapytań do Cloudflare
+    const [state,pend,miss]=await Promise.all([getJSON("data/zgloszenia.json"),getJSON("data/do-sprawdzenia.json"),getJSON("data/brak-nazwisk.json").catch(()=>[])]);
+    // lokalne decyzje znikają, gdy automat już je wprowadził (dec_od = czas ostatniej wprowadzonej decyzji)
+    const mine=loadLocal().filter(d=>d.ts>(state.dec_od||0)+60000&&Date.now()-d.ts<3*86400000);saveLocal(mine);
+    decided=new Map(mine.map(d=>[d.key,d.decyzja]));
     renderPending(pend);renderMissing(miss);renderHist(state.historia||[]);msg($("appmsg"),"");
   }catch(e){msg($("appmsg"),"Nie udało się wczytać danych – sprawdź internet. ("+e.message+")","err")}
 }
@@ -144,7 +151,8 @@ function renderHist(h){
 }
 async function decide(btn,body){
   btn.disabled=true;
-  try{await post("/admin/decyzja",body);decided.set(body.id||("x:"+body.skrot+"|"+body.osoba),body.decyzja);await load();msg($("appmsg"),body.decyzja=="odrzuc"?"Odrzucono.":"Zapisano – na stronie planu w ciągu ok. godziny.","okm")}
+  try{await post("/admin/decyzja",body);const key=body.id||("x:"+body.skrot+"|"+body.osoba);
+    saveLocal([...loadLocal(),{key,decyzja:body.decyzja,ts:Date.now()}]);await load();msg($("appmsg"),body.decyzja=="odrzuc"?"Odrzucono.":"Zapisano – na stronie planu w ciągu ok. godziny.","okm")}
   catch(e){btn.disabled=false;msg($("appmsg"),e.message,"err");if(/hasło/i.test(e.message))logout()}
 }
 $("pending").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const c=b.closest(".card");decide(b,{id:c.dataset.id,decyzja:b.dataset.d,skrot:c.dataset.skrot,osoba:c.dataset.osoba})});
@@ -164,7 +172,7 @@ $("passf").addEventListener("submit",async e=>{e.preventDefault();const a=$("new
   try{await post("/admin/haslo",{nowe:a});pass=a;try{localStorage.setItem("lo13admin",a)}catch(e){}$("passf").reset();msg($("passmsg"),"Hasło zmienione.","okm")}catch(err){msg($("passmsg"),err.message,"err")}});
 ["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}catch(e){}
-if(pass)login(pass).catch(()=>{logout()});else $("pass").focus();
+if(pass){$("login").hidden=true;$("app").hidden=false;load()}else $("pass").focus();   // bez łączenia z Cloudflare przy otwieraniu
 }
 </script>
 </body>

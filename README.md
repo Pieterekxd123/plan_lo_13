@@ -22,6 +22,7 @@ Czytelny plan lekcji klas, nauczycieli i sal LO nr XIII we Wrocławiu. Działa n
 - *Ostatnie zgłoszenia* – co zrobił automat; dodane nazwiska można **usunąć**,
 - *Ustawienia* – zmiana hasła (np. żeby przekazać panel następcy).
 Decyzje z panelu automat wprowadza co godzinę (strona aktualizuje się w ciągu ok. godziny).
+Panel leży na GitHub Pages i czyta listy z GitHuba – samo otwieranie i przeglądanie panelu nie korzysta z Cloudflare (nawet gdy używa go kilka osób). Cloudflare dostaje tylko: formularze zgłoszeń, logowanie (raz na urządzeniu) i pojedyncze kliknięcia Zatwierdź / Odrzuć / Dopisz / Usuń.
 
 **Dopisać / poprawić nazwisko:** otwórz plik [`nauczyciele.txt`](nauczyciele.txt) → ołówek (*Edit*) → dopisz linię `SKRÓT = Imię Nazwisko` → *Commit changes*. Po kilku minutach strona się przebuduje.
 
