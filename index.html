@@ -35,6 +35,9 @@ button,input{font:inherit;color:inherit}
 .topwrap{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 6px 12px -10px rgba(0,0,0,.35)}
 .top{border-top:6px solid var(--ink);padding:8px max(4vw,14px) 10px;max-width:1400px;margin:0 auto}
 .brand{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between}
+.brandl{display:flex;align-items:center;gap:10px}
+.appbtn{flex:none;min-height:32px;padding:0 10px;border:1.5px solid var(--ink);background:var(--chip);font-weight:700;font-size:13px;cursor:pointer}
+.appbtn[hidden]{display:none}
 .brand h1{margin:0;font-size:clamp(17px,2.4vw,22px);font-stretch:112%;font-weight:800;letter-spacing:-.01em}
 .brand p{margin:0;color:var(--mute);font-size:13px}
 #net:empty{display:none}#net{color:var(--red);font-weight:700;order:3;flex-basis:100%}
@@ -78,7 +81,7 @@ button,input{font:inherit;color:inherit}
 .blok~.blok{margin-top:20px}
 </style>
 <div class="topwrap"><header class="top">
-  <div class="brand"><h1>Plan lekcji · LO nr XIII</h1><p id="net"></p><p id="valid"></p></div>
+  <div class="brand"><div class="brandl"><h1>Plan lekcji · LO nr XIII</h1><button class="appbtn" id="appbtn" type="button">Aplikacja</button></div><p id="net"></p><p id="valid"></p></div>
   <div class="vers" id="vers" hidden></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <button class="selbtn" id="selbtn" aria-expanded="false" aria-controls="panel"><span id="sellabel"></span><span class="ar" id="selar">ZMIEŃ ▾</span></button>
@@ -139,6 +142,53 @@ table.tt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:16px}
 footer{max-width:1400px;margin:0 auto;padding:14px max(4vw,14px) 32px;border-top:2px solid var(--ink);color:var(--mute);font-size:13px}
 footer a{color:inherit}
 </style>
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;border-top:6px solid var(--ink);padding:16px max(5vw,16px) 22px}
+@media(min-width:620px){.modal{align-items:center}.sheet{border:2px solid var(--ink);border-top-width:6px}}
+.sheet h2{margin:0 0 6px;font-size:22px;font-weight:800;font-stretch:112%}
+.sheet p{margin:0 0 10px;font-size:15px}
+.sheet ol{margin:0 0 12px;padding-left:22px;font-size:15px}
+.sheet li{margin-bottom:8px}
+.sheet .x{float:right;min-width:44px;min-height:44px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);margin:-8px -8px 0 0}
+.ostabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin:12px 0}
+.ostabs button{min-height:44px;border:0;background:var(--chip);font-weight:700;font-size:15px;cursor:pointer}
+.ostabs button+button{border-left:2px solid var(--ink)}
+.ostabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.inst{display:block;width:100%;min-height:50px;margin:4px 0 14px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.inst[hidden]{display:none}
+.note{font-size:13.5px;color:var(--mute);border-left:4px solid var(--line);padding-left:10px}
+.warn{border-left:4px solid var(--red);padding:8px 10px;background:var(--soft);font-size:14px;margin-bottom:12px}
+.warn[hidden]{display:none}
+</style>
+<div class="modal" id="appmodal" hidden role="dialog" aria-modal="true" aria-labelledby="apptitle">
+ <div class="sheet">
+  <button class="x" id="appclose" type="button" aria-label="Zamknij">×</button>
+  <h2 id="apptitle">Plan jako aplikacja</h2>
+  <p>Dodaj plan do ekranu telefonu – otwiera się jak zwykła aplikacja, bez paska przeglądarki, i działa też bez internetu.</p>
+  <p class="warn" id="appwarn" hidden>Najpierw otwórz w przeglądarce telefonu adres <b>pieterekxd123.github.io/plan_lo_13</b> – stamtąd dodasz aplikację.</p>
+  <div class="ostabs"><button type="button" data-os="android" aria-pressed="false">Android</button><button type="button" data-os="ios" aria-pressed="false">iPhone / iPad</button></div>
+  <div id="os-android">
+   <button class="inst" id="instbtn" type="button" hidden>Zainstaluj aplikację</button>
+   <ol>
+    <li>Otwórz tę stronę w <b>Chrome</b>.</li>
+    <li>Stuknij <b>⋮</b> (trzy kropki w prawym górnym rogu).</li>
+    <li>Wybierz <b>„Dodaj do ekranu głównego”</b> albo <b>„Zainstaluj aplikację”</b>.</li>
+    <li>Potwierdź <b>„Zainstaluj”</b> / <b>„Dodaj”</b> – ikona „XIII” pojawi się na ekranie.</li>
+   </ol>
+  </div>
+  <div id="os-ios" hidden>
+   <ol>
+    <li>Otwórz tę stronę w <b>Safari</b>.</li>
+    <li>Stuknij <b>Udostępnij</b> (kwadrat ze strzałką w górę, na dole ekranu).</li>
+    <li>Przewiń listę i wybierz <b>„Do ekranu początkowego”</b>.</li>
+    <li>Stuknij <b>„Dodaj”</b> – ikona „XIII” pojawi się na ekranie.</li>
+   </ol>
+  </div>
+  <p class="note">Po dodaniu otwórz aplikację <b>raz z internetem</b> – wtedy plan zapisze się w telefonie i będzie działał offline. Aktualizuje się sam przy każdym otwarciu z internetem.</p>
+ </div>
+</div>
 <footer><a href="https://pieterekxd123.github.io/plan_lo_13/info.html">Informacje prawne i źródła danych</a> · nieoficjalne zestawienie, stan na 27 grudnia 2026</footer>
 
 <script>
@@ -308,6 +358,22 @@ let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n
 if(!location.hash){try{const s=localStorage.getItem("lo13plan");if(s)history.replaceState(null,"",s)}catch(e){}}
 fromHash();
 // godzina brana z zegara telefonu: odświeżanie co 20 s i po powrocie do aplikacji
+// --- „Aplikacja”: instrukcja dodania do ekranu telefonu
+{const m=$("appmodal"),ua=navigator.userAgent;
+ const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(standalone)$("appbtn").hidden=true;
+ let deferred=null;
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("instbtn").hidden=false});
+ window.addEventListener("appinstalled",()=>{$("appbtn").hidden=true;m.hidden=true});
+ const showOS=os=>{m.querySelectorAll(".ostabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.os==os));$("os-android").hidden=os!="android";$("os-ios").hidden=os!="ios"};
+ $("appbtn").addEventListener("click",()=>{showOS(isIOS?"ios":"android");$("appwarn").hidden=location.hostname.endsWith("github.io");m.hidden=false;$("appclose").focus()});
+ const close=()=>{m.hidden=true;$("appbtn").focus()};
+ $("appclose").addEventListener("click",close);
+ m.addEventListener("click",e=>{if(e.target===m)close();const b=e.target.closest(".ostabs button");if(b)showOS(b.dataset.os)});
+ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden)close()});
+ $("instbtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("instbtn").hidden=true});
+}
 setInterval(()=>{const before=ACT;pickVersions();if(ACT!==before){switchVer("cur")}else render()},20000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const before=ACT;pickVersions();if(ACT!==before)switchVer("cur");else render()});
 const netNote=()=>{$("net").textContent=navigator.onLine?"":"Tryb offline – plan zapisany na urządzeniu (stan na 27 grudnia 2026)"};
