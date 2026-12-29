@@ -1,5 +1,5 @@
 {
- "od": 1798489749610,
+ "od": 1798490501238,
  "historia": [
   {
    "ts": 1798489749610,
@@ -21,6 +21,15 @@
    "skrot": "Ci",
    "osoba": "",
    "decyzja": "odrzucone ręcznie"
+  },
+  {
+   "ts": 1798490501238,
+   "skrot": "BA",
+   "osoba": "ADAm Brunek",
+   "decyzja": "odrzucone automatycznie",
+   "powody": [
+    "imię lub nazwisko nie wygląda na prawdziwe"
+   ]
   }
  ],
  "dec_od": 1798505014851
