@@ -9,6 +9,19 @@
    "powody": [
     "niedozwolone lub żartobliwe słowo (test)"
    ]
+  },
+  {
+   "ts": 1798505007186,
+   "skrot": "Ci",
+   "osoba": "",
+   "decyzja": "odrzucone ręcznie"
+  },
+  {
+   "ts": 1798505014851,
+   "skrot": "Ci",
+   "osoba": "",
+   "decyzja": "odrzucone ręcznie"
   }
- ]
+ ],
+ "dec_od": 1798505014851
 }
