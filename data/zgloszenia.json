@@ -30,7 +30,13 @@
    "powody": [
     "imię lub nazwisko nie wygląda na prawdziwe"
    ]
+  },
+  {
+   "ts": 1798580568425,
+   "skrot": "Ci",
+   "osoba": "Jakub Cisek",
+   "decyzja": "zatwierdzone"
   }
  ],
- "dec_od": 1798505014851
+ "dec_od": 1798580568425
 }
